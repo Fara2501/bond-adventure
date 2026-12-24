@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bond Adventure — прототип</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{--bg:#111827;--panel:#1f2937;--panel2:#293548;--line:#475569;--gold:#f6c453;--text:#f8fafc;--muted:#cbd5e1;--green:#69d391;--red:#fb7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#26344b,#101725 65%);color:var(--text);font:16px system-ui, sans-serif;min-height:100vh}
+main{max-width:980px;margin:auto;padding:22px}.brand{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.logo{font-size:clamp(25px,5vw,40px);font-weight:900;letter-spacing:1px;color:var(--gold);text-shadow:3px 3px #714b26}.pixel{font-family:monospace;letter-spacing:1px}
+.panel{background:linear-gradient(180deg,#263449,#1b2636);border:2px solid var(--line);border-radius:12px;padding:18px;margin:14px 0;box-shadow:0 6px 0 #0b111c}
+h2{margin:0 0 12px;color:var(--gold)}p{color:var(--muted);line-height:1.5}.row{display:flex;gap:10px;flex-wrap:wrap}button,input,select{font:inherit;border-radius:8px;border:1px solid #64748b;padding:11px 13px}input,select{background:#111c2c;color:white;min-width:0}button{background:#e8b94f;color:#241a08;font-weight:800;cursor:pointer;border:0;box-shadow:0 3px 0 #9b6b22}button.secondary{background:#64748b;color:white;box-shadow:0 3px 0 #394657}button:disabled{opacity:.45;cursor:not-allowed}.hidden{display:none!important}.status{color:var(--green);font-weight:700}.muted{color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stat{background:#111c2c;padding:12px;border:1px solid var(--line);border-radius:8px;text-align:center}.stat b{display:block;color:var(--gold);font-size:22px}.players{display:flex;gap:8px;flex-wrap:wrap}.player{background:#111c2c;border:1px solid var(--line);border-radius:8px;padding:9px 12px}.player.active{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.enemy{display:flex;align-items:center;justify-content:space-between;gap:15px}.monster{font-size:58px;filter:drop-shadow(3px 3px #111)}.bar{height:13px;background:#111;border-radius:20px;overflow:hidden;border:1px solid #64748b}.bar span{display:block;height:100%;background:linear-gradient(90deg,#fb7185,#ef4444);width:100%;transition:width .25s}.answers{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:12px}.answers button{background:#334155;color:white;box-shadow:0 3px 0 #172033;border:1px solid #64748b;text-align:left}.answers button:hover{border-color:var(--gold)}.log{background:#0d1522;border-radius:8px;padding:12px;min-height:65px;color:#cbd5e1;white-space:pre-wrap}.small{font-size:13px;color:#94a3b8}@media(max-width:600px){main{padding:12px}.stats{grid-template-columns:repeat(2,1fr)}.answers{grid-template-columns:1fr}.panel{padding:14px}}
+</style></head>
+<body><main>
+<div class="brand"><div><div class="logo pixel">⚔ BOND ADVENTURE</div><div class="small">Кооперативная RPG-викторина • ранний прототип</div></div><div class="pixel" id="connection">● НЕ В СЕТИ</div></div>
+<section id="lobby" class="panel">
+<h2>Создать приключение</h2><p>Один игрок создаёт комнату и становится ведущим. Остальные подключаются по коду. Ведущий должен оставаться в игре, пока идёт забег.</p>
+<div class="row"><input id="name" maxlength="16" placeholder="Твоё имя" value="Игрок"><button id="create">Создать комнату</button></div>
+<div style="height:16px"></div><h2>Присоединиться</h2><div class="row"><input id="roomCode" maxlength="6" placeholder="Код комнаты"><button id="join" class="secondary">Войти</button></div>
+<div id="lobbyMsg" class="small" style="margin-top:12px">Для игры онлайн всем участникам нужен интернет и эта страница.</div>
+</section>
+<section id="game" class="hidden">
+<div class="panel"><div class="row" style="justify-content:space-between;align-items:center"><div><span class="small">КОМНАТА</span><div class="logo pixel" style="font-size:25px" id="codeLabel">------</div></div><div><span class="small">ЭТАП</span><div style="font-size:22px;font-weight:900" id="stage">1 / 5</div></div><button id="copy" class="secondary">Копировать код</button></div><div class="players" id="players" style="margin-top:14px"></div></div>
+<div class="panel"><h2>Отряд</h2><div class="stats"><div class="stat"><span class="small">Здоровье отряда</span><b id="hp">30</b></div><div class="stat"><span class="small">Золото</span><b id="gold">0</b></div><div class="stat"><span class="small">Уровень</span><b id="level">1</b></div><div class="stat"><span class="small">Победы</span><b id="wins">0</b></div></div></div>
+<div class="panel"><div class="enemy"><div><div class="small">ПРОТИВНИК</div><h2 id="enemyName">Слизень из чащи</h2><div class="bar" style="width:min(65vw,420px)"><span id="enemyBar"></span></div><div class="small" id="enemyHp">18 / 18 HP</div></div><div class="monster" id="monster">🟢</div></div></div>
+<div class="panel"><h2 id="questionTitle">Испытание отряда</h2><p id="question">Ожидание игроков...</p><div id="answers" class="answers"></div><div id="waiting" class="small"></div></div>
+<div class="panel"><h2>Журнал приключения</h2><div class="log" id="log">Вы собираетесь в путь...</div></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const BANK=[
+{q:"Какой инструмент лучше всего подходит, чтобы измерить температуру?",a:["Термометр","Компас","Барометр","Секундомер"],c:0},
+{q:"Какая планета известна своими кольцами?",a:["Марс","Сатурн","Венера","Меркурий"],c:1},
+{q:"Сколько будет 9 × 7?",a:["56","63","72","69"],c:1},
+{q:"Как называется столица Японии?",a:["Киото","Осака","Токио","Нагоя"],c:2},
+{q:"Какой из этих языков программирования чаще всего используют для веб-страниц вместе с HTML?",a:["CSS","JavaScript","SQL","Bash"],c:1},
+{q:"Что тяжелее: килограмм железа или килограмм пуха?",a:["Железо","Пух","Одинаково","Зависит от объёма"],c:2},
+{q:"Как называется самая большая планета Солнечной системы?",a:["Земля","Юпитер","Нептун","Сатурн"],c:1},
+{q:"В какой игре есть персонажи Дота 2?",a:["League of Legends","Dota 2","Valorant","Overwatch"],c:1},
+{q:"Какой океан самый большой?",a:["Атлантический","Индийский","Тихий","Северный Ледовитый"],c:2},
+{q:"Сколько сторон у шестиугольника?",a:["5","6","7","8"],c:1},
+{q:"Какой металл обозначается символом Fe?",a:["Медь","Железо","Серебро","Золото"],c:1},
+{q:"Что из этого является браузером?",a:["Firefox","Linux","Python","Discord"],c:0}
+];
+const ENEMIES=[["Слизень из чащи","🟢",18],["Лесной гоблин","👺",24],["Каменный голем","🗿",32],["Теневой рыцарь","🛡️",40],["Древний дракон","🐉",55]];
+let peer,host=false,hostConn=null,conns=[],players=[],state=null,myId=null,answered=false,room="",lastStage=-1;
+function msg(t){$("lobbyMsg").textContent=t}
+function log(t){$("log").textContent=t}
+function setOnline(t){$("connection").textContent="● "+t}
+function makeState(){return {stage:0,hp:30,gold:0,level:1,wins:0,enemyHp:18,enemyMax:18,enemy:0,q:0,answers:{},resolved:false,ended:false}}
+function render(){
+$("codeLabel").textContent=room;$("stage").textContent=Math.min(state.stage+1,5)+" / 5";$("hp").textContent=state.hp;$("gold").textContent=state.gold;$("level").textContent=state.level;$("wins").textContent=state.wins;
+let e=ENEMIES[state.enemy]||ENEMIES[4];$("enemyName").textContent=e[0];$("monster").textContent=e[1];$("enemyHp").textContent=Math.max(0,state.enemyHp)+" / "+state.enemyMax+" HP";$("enemyBar").style.width=Math.max(0,state.enemyHp/state.enemyMax*100)+"%";
+$("players").innerHTML=players.map(p=>`<div class="player">${esc(p.name)} ${p.id===myId?"(вы)":""} ${p.host?"👑":""}</div>`).join("");
+if(state.ended){$("questionTitle").textContent=state.hp>0?"ПОБЕДА!":"ПОРАЖЕНИЕ";$("question").textContent=state.hp>0?"Вы прошли прототип кампании!":"Отряд пал. Попробуйте ещё раз."; $("answers").innerHTML='<button onclick="restart()">Начать новый забег</button>';return}
+let q=BANK[state.q%BANK.length];$("questionTitle").textContent="Вопрос "+(state.stage+1);$("question").textContent=q.q;
+$("answers").innerHTML=q.a.map((a,i)=>`<button ${answered||state.resolved||state.answers[myId]!==undefined?"disabled":""} onclick="answer(${i})">${["A","B","C","D"][i]}. ${esc(a)}</button>`).join("");
+$("waiting").textContent=state.resolved?"Ответ принят. Ведущий завершает ход.":answered?"Ваш ответ отправлен. Ждём остальных игроков...":"Выберите ответ. Каждый игрок отвечает самостоятельно.";
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function snapshot(){return {players,state,room}}
+function broadcast(){conns.forEach(c=>{try{c.send({type:"sync",data:snapshot()})}catch(e){}});render()}
+function addPlayer(p){if(!players.some(x=>x.id===p.id))players.push(p);broadcast()}
+function setGame(){ $("lobby").classList.add("hidden");$("game").classList.remove("hidden");render()}
+function createPeer(id){return new Promise((resolve,reject)=>{peer=new Peer(id);peer.on("open",resolve);peer.on("error",reject)})}
+$("create").onclick=async()=>{
+if(!window.Peer){msg("Не удалось загрузить сетевой модуль. Обновите страницу.");return}
+let n=$("name").value.trim()||"Игрок";room=Math.random().toString(36).slice(2,8).toUpperCase();host=true;myId="p-"+Math.random().toString(36).slice(2,8);
+$("create").disabled=true;msg("Создаём комнату...");
+try{await createPeer("bondadv-"+room.toLowerCase());players=[{id:myId,name:n,host:true}];state=makeState();peer.on("connection",c=>{c.on("open",()=>{conns.push(c);c.send({type:"welcome",data:{id:c.peer,room,players,state}})});c.on("data",d=>handleHost(c,d));c.on("close",()=>{conns=conns.filter(x=>x!==c);players=players.filter(p=>p.id!==c.peer);broadcast()})});setGame();setOnline("КОМНАТА СОЗДАНА");log("Комната создана. Отправьте друзьям код "+room+".");}catch(e){msg("Не удалось создать комнату. Возможно, код занят — попробуйте ещё раз.");$("create").disabled=false}
+};
+$("join").onclick=async()=>{
+let code=$("roomCode").value.trim().toUpperCase(),n=$("name").value.trim()||"Игрок";if(code.length<4){msg("Введите код комнаты.");return}
+$("join").disabled=true;msg("Подключаемся...");
+try{await createPeer();myId=peer.id;let c=peer.connect("bondadv-"+code.toLowerCase(),{reliable:true});hostConn=c;c.on("open",()=>{c.send({type:"join",name:n});setOnline("ПОДКЛЮЧЕНО")});c.on("data",d=>{if(d.type==="welcome"){room=d.data.room;players=d.data.players;state=d.data.state;players.push({id:myId,name:n,host:false});setGame();}if(d.type==="sync"){players=d.data.players;if(lastStage!==d.data.state.stage){answered=false;lastStage=d.data.state.stage}state=d.data.state;render()}if(d.type==="notice")log(d.text)});c.on("error",()=>msg("Не удалось подключиться. Проверьте код и попробуйте снова."));c.on("close",()=>{setOnline("СОЕДИНЕНИЕ ПОТЕРЯНО");msg("Связь с ведущим потеряна.")})}catch(e){msg("Ошибка подключения. Попробуйте снова.")}$("join").disabled=false;
+};
+function handleHost(c,d){
+if(d.type==="join"){let p={id:c.peer,name:String(d.name||"Игрок").slice(0,16),host:false};addPlayer(p);c.send({type:"welcome",data:{id:c.peer,room,players,state}});log(p.name+" присоединился к отряду.");broadcast()}
+if(d.type==="answer"){state.answers[c.peer]=d.choice;let count=Object.keys(state.answers).length;if(count>=players.length)resolveRound();else{broadcast();}}
+if(d.type==="restart"&&host){state=makeState();broadcast();log("Новый забег начинается!")}
+}
+window.answer=function(choice){if(answered||state.resolved||state.answers[myId]!==undefined)return;answered=true;if(host){state.answers[myId]=choice;if(Object.keys(state.answers).length>=players.length)resolveRound();else broadcast()}else hostConn.send({type:"answer",choice});render()}
+function resolveRound(){if(!host)return;let correct=BANK[state.q%BANK.length].c;let good=Object.values(state.answers).filter(x=>x===correct).length;let total=players.length;let dmg=good===total?12:good>0?good*5:0;state.enemyHp-=dmg;state.gold+=good*3;if(good===total)state.hp=Math.min(40,state.hp+2);else if(good===0)state.hp-=5;state.resolved=true;log(`Правильных ответов: ${good}/${total}. Отряд наносит ${dmg} урона. ${good===total?"Идеальное совпадение! +2 HP.":good===0?"Монстр контратакует: -5 HP.":"Вы заработали "+(good*3)+" золота."}`);broadcast();setTimeout(nextStage,2300)}
+function nextStage(){if(!host||!state.resolved)return;if(state.hp<=0){state.ended=true;broadcast();return}if(state.enemyHp<=0){state.wins++;state.stage++;state.level=1+Math.floor(state.wins/2);if(state.stage>=5){state.ended=true;broadcast();return}state.enemy=state.stage;state.enemyMax=ENEMIES[state.enemy][2];state.enemyHp=state.enemyMax;log("Победа! Вы нашли награду и встретили следующего противника.");}else{state.hp-=3;log("Монстр атакует отряд: -3 HP. Попробуйте снова!")}state.q=(state.q+1)%BANK.length;state.answers={};state.resolved=false;answered=false;broadcast()}
+window.restart=function(){if(host){state=makeState();answered=false;log("Новый забег начинается!");broadcast()}else hostConn.send({type:"restart"})}
+$("copy").onclick=()=>navigator.clipboard?.writeText(room).then(()=>log("Код комнаты скопирован: "+room)).catch(()=>log("Код комнаты: "+room));
+</script></body></html>
