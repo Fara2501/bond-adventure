@@ -44,16 +44,21 @@ const BANK=[
 {q:"Что из этого является браузером?",a:["Firefox","Linux","Python","Discord"],c:0}
 ];
 const ENEMIES=[["Слизень из чащи","SLIME",18],["Лесной гоблин","GOBLIN",24],["Каменный голем","GOLEM",32],["Теневой рыцарь","KNIGHT",40],["Древний дракон","DRAGON",55]];
-let peer,host=false,hostConn=null,conns=[],players=[],state=null,myId=null,answered=false,room="",lastStage=-1,joiningTimer=null;
-const PEER_OPTIONS={debug:1,config:{sdpSemantics:"unified-plan",iceServers:[
-{urls:"stun:stun.l.google.com:19302"},
-{urls:"turn:eu-0.turn.peerjs.com:3478",username:"peerjs",credential:"peerjsp"},
-{urls:"turn:us-0.turn.peerjs.com:3478",username:"peerjs",credential:"peerjsp"}
-]}};
+let peer,host=false,hostConn=null,conns=[],players=[],state=null,myId=null,answered=false,room="",joiningTimer=null;
+// Пароля в коде нет: он берётся из ссылки вида  .../bond-adventure/#key=USERNAME:PASSWORD
+// Для проверки TURN добавьте в конец ссылки &relay
+const [KEY,MODE]=location.hash.startsWith("#key=")?location.hash.slice(5).split("&"):[""];
+const [TURN_USER,TURN_PASS]=decodeURIComponent(KEY).split(":");
+const TURN_URLS=["turn:global.relay.metered.ca:80","turn:global.relay.metered.ca:80?transport=tcp","turn:global.relay.metered.ca:443","turns:global.relay.metered.ca:443?transport=tcp"];
+const ICE=[{urls:["stun:stun.l.google.com:19302","stun:stun.cloudflare.com:3478"]}];
+if(TURN_USER&&TURN_PASS)ICE.push({urls:TURN_URLS,username:TURN_USER,credential:TURN_PASS});
+const PEER_OPTIONS={debug:1,config:{iceServers:ICE,iceTransportPolicy:MODE==="relay"?"relay":"all"}};
+window.addEventListener("hashchange",()=>location.reload());
 function msg(t){$("lobbyMsg").textContent=t}
 function log(t){$("log").textContent=t}
 function setOnline(t){$("connection").textContent=t}
-function makeState(){return {stage:0,hp:30,gold:0,level:1,wins:0,enemyHp:18,enemyMax:18,enemy:0,q:0,answers:{},resolved:false,ended:false}}
+if(!(TURN_USER&&TURN_PASS))msg("Ссылка без ключа: из другой сети подключиться может не получиться.");
+function makeState(){return {stage:0,hp:30,gold:0,level:1,wins:0,enemyHp:18,enemyMax:18,enemy:0,q:0,answers:{},round:0,resolved:false,ended:false}}
 function render(){
  if(!state)return;
  $("codeLabel").textContent=room;$("stage").textContent=Math.min(state.stage+1,5)+" / 5";$("hp").textContent=state.hp;$("gold").textContent=state.gold;$("level").textContent=state.level;$("wins").textContent=state.wins;
@@ -65,7 +70,7 @@ function render(){
  $("waiting").textContent=state.resolved?"Ответы приняты. Ведущий завершает ход.":answered?"Ваш ответ отправлен. Ждём остальных игроков...":"Выберите ответ. Каждый игрок отвечает самостоятельно.";
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function snapshot(){return {players,state,room}}
+function snapshot(){return {players,state,room,log:$("log").textContent}}
 function broadcast(){conns=conns.filter(c=>c.open);conns.forEach(c=>{try{c.send({type:"sync",data:snapshot()})}catch(e){}});render()}
 function setGame(){$("lobby").classList.add("hidden");$("game").classList.remove("hidden");render()}
 function errorText(e){const t=e&&e.type?e.type:"unknown";const map={"peer-unavailable":"Комната не найдена. Проверьте код и убедитесь, что ведущий не закрыл игру.","network":"Не удалось связаться с сервером сигнализации PeerJS.","socket-error":"Ошибка WebSocket-соединения с PeerJS.","socket-closed":"Сервер PeerJS закрыл соединение.","server-error":"Сервер PeerJS недоступен.","unavailable-id":"Этот код комнаты уже занят. Создайте комнату заново.","webrtc":"Браузерам не удалось установить WebRTC-соединение. Возможно, сеть блокирует прямое соединение.","browser-incompatible":"Браузер не поддерживает необходимые функции WebRTC.","disconnected":"Соединение с сервером потеряно."};return map[t]||("Ошибка сети: "+(e&&e.message?e.message:t))}
@@ -85,7 +90,7 @@ $("create").onclick=async()=>{
  peer.on("connection",c=>{
   c.on("open",()=>{if(!conns.includes(c))conns.push(c)});
   c.on("data",d=>handleHost(c,d));
-  c.on("close",()=>{conns=conns.filter(x=>x!==c);players=players.filter(p=>p.id!==c.peer);broadcast()});
+  c.on("close",()=>{conns=conns.filter(x=>x!==c);players=players.filter(p=>p.id!==c.peer);if(state&&!state.resolved){delete state.answers[c.peer];if(Object.keys(state.answers).length>=players.length){resolveRound();return}}broadcast()});
   c.on("error",e=>{console.error("DataConnection:",e);msg(errorText(e))});
  });
  setGame();setOnline("КОМНАТА СОЗДАНА");log("Комната создана. Отправьте друзьям код "+room+".");msg("Комната готова. Код: "+room);
@@ -105,7 +110,7 @@ $("join").onclick=async()=>{
    if(!players.some(p=>p.id===myId))players.push({id:myId,name:n,host:false});
    setGame();setOnline("В ИГРЕ");msg("Вы подключились к комнате "+room+".");
   }
-  if(d.type==="sync"&&d.data&&d.data.state){if(!$("game").classList.contains("hidden")){players=d.data.players||players;if(lastStage!==d.data.state.stage){answered=false;lastStage=d.data.state.stage}state=d.data.state;render()}}
+  if(d.type==="sync"&&d.data&&d.data.state){if(!$("game").classList.contains("hidden")){players=d.data.players||players;if(!state||state.round!==d.data.state.round)answered=false;state=d.data.state;if(d.data.log)log(d.data.log);render()}}
   if(d.type==="notice")log(d.text||"");
  });
  c.on("error",e=>{console.error("DataConnection:",e);clearJoinTimer();msg(errorText(e));setOnline("ОШИБКА ПОДКЛЮЧЕНИЯ")});
@@ -125,7 +130,7 @@ function handleHost(c,d){
 }
 window.answer=function(choice){if(!state||answered||state.resolved||state.answers[myId]!==undefined)return;answered=true;if(host){state.answers[myId]=choice;if(Object.keys(state.answers).length>=players.length)resolveRound();else broadcast()}else if(hostConn&&hostConn.open){hostConn.send({type:"answer",choice});render()}else{answered=false;msg("Нет соединения с ведущим. Переподключитесь.")}}
 function resolveRound(){if(!host||!state)return;let correct=BANK[state.q%BANK.length].c;let good=Object.values(state.answers).filter(x=>x===correct).length;let total=players.length;let dmg=good===total?12:good>0?good*5:0;state.enemyHp-=dmg;state.gold+=good*3;if(good===total)state.hp=Math.min(40,state.hp+2);else if(good===0)state.hp-=5;state.resolved=true;log(`Правильных ответов: ${good}/${total}. Отряд наносит ${dmg} урона. ${good===total?"Идеальное совпадение! +2 HP.":good===0?"Монстр контратакует: -5 HP.":"Вы заработали "+(good*3)+" золота."}`);broadcast();setTimeout(nextStage,2300)}
-function nextStage(){if(!host||!state||!state.resolved)return;if(state.hp<=0){state.ended=true;broadcast();return}if(state.enemyHp<=0){state.wins++;state.stage++;state.level=1+Math.floor(state.wins/2);if(state.stage>=5){state.ended=true;broadcast();return}state.enemy=state.stage;state.enemyMax=ENEMIES[state.enemy][2];state.enemyHp=state.enemyMax;log("Победа! Вы нашли награду и встретили следующего противника.")}else{state.hp-=3;log("Монстр атакует отряд: -3 HP. Попробуйте снова!")}state.q=(state.q+1)%BANK.length;state.answers={};state.resolved=false;answered=false;broadcast()}
+function nextStage(){if(!host||!state||!state.resolved)return;if(state.hp<=0){state.ended=true;broadcast();return}if(state.enemyHp<=0){state.wins++;state.stage++;state.level=1+Math.floor(state.wins/2);if(state.stage>=5){state.ended=true;broadcast();return}state.enemy=state.stage;state.enemyMax=ENEMIES[state.enemy][2];state.enemyHp=state.enemyMax;log("Победа! Вы нашли награду и встретили следующего противника.")}else{state.hp-=3;log("Монстр атакует отряд: -3 HP. Попробуйте снова!")}state.q=(state.q+1)%BANK.length;state.answers={};state.round++;state.resolved=false;answered=false;broadcast()}
 window.restart=function(){if(host){state=makeState();answered=false;log("Новый забег начинается!");broadcast()}else if(hostConn&&hostConn.open)hostConn.send({type:"restart"})}
 $("copy").onclick=()=>navigator.clipboard?.writeText(room).then(()=>log("Код комнаты скопирован: "+room)).catch(()=>log("Код комнаты: "+room));
 </script></body></html>
