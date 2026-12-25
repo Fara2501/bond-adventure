@@ -1,169 +1,596 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bond Adventure — прототип</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bond Adventure</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
-:root{--bg:#111827;--panel:#1f2937;--panel2:#293548;--line:#475569;--gold:#f6c453;--text:#f8fafc;--muted:#cbd5e1;--green:#69d391;--red:#fb7185}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#26344b,#101725 65%);color:var(--text);font:16px system-ui, sans-serif;min-height:100vh}
-main{max-width:1240px;margin:auto;padding:22px}.brand{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.logo{font-size:clamp(25px,5vw,40px);font-weight:900;letter-spacing:1px;color:var(--gold);text-shadow:3px 3px #714b26}.pixel{font-family:monospace;letter-spacing:1px}
-.panel{background:linear-gradient(180deg,#263449,#1b2636);border:2px solid var(--line);border-radius:12px;padding:18px;margin:14px 0;box-shadow:0 6px 0 #0b111c}
-h2{margin:0 0 12px;color:var(--gold)}p{color:var(--muted);line-height:1.5}.row{display:flex;gap:10px;flex-wrap:wrap}button,input,select{font:inherit;border-radius:8px;border:1px solid #64748b;padding:11px 13px}input,select{background:#111c2c;color:white;min-width:0}button{background:#e8b94f;color:#241a08;font-weight:800;cursor:pointer;border:0;box-shadow:0 3px 0 #9b6b22}button.secondary{background:#64748b;color:white;box-shadow:0 3px 0 #394657}button:disabled{opacity:.45;cursor:not-allowed}.hidden{display:none!important}.status{color:var(--green);font-weight:700}.muted{color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stat{background:#111c2c;padding:12px;border:1px solid var(--line);border-radius:8px;text-align:center}.stat b{display:block;color:var(--gold);font-size:22px}.players{display:flex;gap:8px;flex-wrap:wrap}.player{background:#111c2c;border:1px solid var(--line);border-radius:8px;padding:9px 12px}.player.active{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.enemy{display:flex;align-items:center;justify-content:space-between;gap:15px}.monster{font-size:58px;filter:drop-shadow(3px 3px #111)}.bar{height:13px;background:#111;border-radius:20px;overflow:hidden;border:1px solid #64748b}.bar span{display:block;height:100%;background:linear-gradient(90deg,#fb7185,#ef4444);width:100%;transition:width .25s}.answers{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:12px}.answers button{background:#334155;color:white;box-shadow:0 3px 0 #172033;border:1px solid #64748b;text-align:left}.answers button:hover{border-color:var(--gold)}.log{background:#0d1522;border-radius:8px;padding:12px;min-height:65px;color:#cbd5e1;white-space:pre-wrap}.game-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:14px;align-items:start}.game-main,.game-side{min-width:0}.game-side{position:sticky;top:12px}.feed{background:#0d1522;border:1px solid var(--line);border-radius:8px;padding:10px;max-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}.feed-item{padding:8px 9px;border-left:3px solid #64748b;background:#172235;border-radius:4px;color:#dbe4f0;font-size:13px;line-height:1.4}.feed-item.good{border-left-color:var(--green)}.feed-item.bad{border-left-color:var(--red)}.feed-item.info{border-left-color:var(--gold)}.feed-empty{color:#94a3b8;font-size:13px;padding:8px}@media(max-width:850px){.game-layout{grid-template-columns:1fr}.game-side{position:static}.feed{max-height:220px}}.small{font-size:13px;color:#94a3b8}@media(max-width:600px){main{padding:12px}.stats{grid-template-columns:repeat(2,1fr)}.answers{grid-template-columns:1fr}.panel{padding:14px}}
-</style></head>
-<body><main>
-<div class="brand"><div><div class="logo pixel">BOND ADVENTURE</div><div class="small">Кооперативная RPG-викторина • ранний прототип</div></div><div class="pixel" id="connection">НЕ В СЕТИ</div></div>
-<section id="lobby" class="panel">
-<h2>Создать приключение</h2><p>Один игрок создаёт комнату и становится ведущим. Остальные подключаются по коду. Ведущий должен оставаться в игре, пока идёт забег.</p>
-<div class="row"><input id="name" maxlength="16" placeholder="Твоё имя" value="Игрок"><button id="create">Создать комнату</button></div>
-<div style="height:16px"></div><h2>Присоединиться</h2><div class="row"><input id="roomCode" maxlength="6" placeholder="Код комнаты"><button id="join" class="secondary">Войти</button></div>
-<div id="lobbyMsg" class="small" style="margin-top:12px">Для игры онлайн всем участникам нужен интернет и эта страница.</div>
-</section>
-<section id="game" class="hidden">
-<div class="game-layout">
- <div class="game-main">
-  <div class="panel"><div class="row" style="justify-content:space-between;align-items:center"><div><span class="small">КОМНАТА</span><div class="logo pixel" style="font-size:25px" id="codeLabel">------</div></div><div><span class="small">ЭТАП</span><div style="font-size:22px;font-weight:900" id="stage">1 / 5</div></div><button id="copy" class="secondary">Копировать код</button></div><div class="players" id="players" style="margin-top:14px"></div></div>
-  <div class="panel"><h2>Отряд</h2><div class="stats"><div class="stat"><span class="small">Здоровье отряда</span><b id="hp">30</b></div><div class="stat"><span class="small">Золото</span><b id="gold">0</b></div><div class="stat"><span class="small">Уровень</span><b id="level">1</b></div><div class="stat"><span class="small">Победы</span><b id="wins">0</b></div></div></div>
-  <div class="panel"><div class="enemy"><div><div class="small">ПРОТИВНИК</div><h2 id="enemyName">Слизень из чащи</h2><div class="bar" style="width:min(65vw,420px)"><span id="enemyBar"></span></div><div class="small" id="enemyHp">18 / 18 HP</div></div><div class="monster" id="monster">MONSTER</div></div></div>
-  <div class="panel"><h2 id="questionTitle">Испытание отряда</h2><p id="question">Ожидание игроков...</p><div id="answers" class="answers"></div><div id="waiting" class="small"></div></div>
- </div>
- <aside class="game-side">
-  <div class="panel"><h2>Журнал приключения</h2><div class="small" style="margin-bottom:8px">Результаты раундов, ответы и награды</div><div class="feed" id="adventureFeed" aria-live="polite"><div class="feed-empty">Приключение только начинается.</div></div></div>
-  <div class="panel"><h2>Игровые уведомления</h2><div class="small" style="margin-bottom:8px">Подключения и ход текущего раунда</div><div class="feed" id="noticeFeed" aria-live="polite"><div class="feed-empty">Пока нет уведомлений.</div></div></div>
- </aside>
-</div>
-</section>
+:root{
+  --paper:#f7f5ef;
+  --card:#ffffff;
+  --ink:#111318;
+  --muted:#4b5563;
+  --red:#dc2626;
+  --green:#16a34a;
+  --gold:#eab308;
+  --border:3px solid #111318;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.4 "Trebuchet MS",system-ui,sans-serif;min-height:100vh}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 18px;border-bottom:var(--border);background:var(--card)}
+.brand-title{font-weight:900;letter-spacing:1px;font-size:20px;text-transform:uppercase}
+.net-pill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border:2px solid var(--ink);border-radius:999px;font-size:12px;font-weight:800;font-family:monospace;background:var(--paper)}
+.dot{width:9px;height:9px;border-radius:50%;background:#6b7280}
+.dot.ok{background:var(--green)}
+.dot.warn{background:var(--gold)}
+.dot.err{background:var(--red)}
+.wrap{max-width:1360px;margin:0 auto;padding:14px}
+.panel{background:var(--card);border:var(--border);border-radius:14px;padding:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button,input,select{font:inherit;color:var(--ink);border:2px solid var(--ink);border-radius:10px;padding:10px 13px;background:var(--card)}
+button{font-weight:800;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+button:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.accent{background:#fde047}
+button.ok{background:#86efac}
+button.danger{background:#fca5a5}
+.hidden{display:none!important}
+.small{font-size:13px;color:var(--muted)}
+.mono{font-family:monospace}
+
+/* Lobby & Ready */
+.lobby-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;max-width:860px;margin:24px auto}
+.players-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:12px}
+.ready-card{border:2px solid var(--ink);border-radius:12px;padding:12px;background:var(--paper)}
+.ready-card.is-ready{background:#dcfce7}
+
+/* Game board matching sketch */
+.board{display:grid;grid-template-columns:260px minmax(300px,1fr) 330px;grid-template-rows:minmax(360px,1fr) auto;gap:14px;align-items:stretch}
+.log-box{grid-column:1;grid-row:1;border:var(--border);background:var(--card);padding:12px;display:flex;flex-direction:column;min-height:360px}
+.log-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700}
+.log-line.good{color:#15803d}
+.log-line.bad{color:#b91c1c}
+.log-line.info{color:var(--ink)}
+
+.arena{grid-column:2;grid-row:1;border:4px solid var(--ink);border-radius:64px;background:var(--card);padding:20px 26px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:360px}
+.arena-top{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:800}
+.enemy-title{font-size:clamp(24px,3.2vw,38px);font-weight:900;letter-spacing:2px;text-transform:uppercase;margin:4px 0}
+.sprite-wrap{display:flex;align-items:center;justify-content:center;flex:1;width:100%}
+.hp-wrap{width:min(100%,520px)}
+.hp-meta{display:flex;justify-content:flex-end;font-size:14px;font-weight:900;margin-bottom:4px;font-family:monospace}
+.hp-bar{height:24px;border:3px solid var(--ink);background:#e5e7eb;overflow:hidden}
+.hp-bar>span{display:block;height:100%;background:var(--red);transition:width .25s}
+
+.q-box{grid-column:3;grid-row:1;border:var(--border);background:var(--card);display:flex;flex-direction:column;justify-content:space-between;min-height:360px}
+.q-head{padding:12px 14px;border-bottom:var(--border);text-align:center;font-weight:900;font-size:18px}
+.q-body{padding:14px;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.q-text{font-weight:800;font-size:15px;margin:0}
+.answers-2x2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ans-btn{border:3px solid var(--ink);border-radius:16px;padding:12px 10px;text-align:left;background:var(--card);box-shadow:none;min-height:68px;display:flex;flex-direction:column;gap:4px}
+.ans-btn:hover:not(:disabled){background:#fef9c3}
+.ans-key{font-weight:900;font-size:16px}
+.ans-val{font-size:12px;font-weight:700;color:var(--muted)}
+.q-timer{text-align:center;font-weight:900;font-size:16px;padding-top:4px}
+
+.notices-box{grid-column:1;grid-row:2;border:var(--border);background:var(--card);padding:8px 10px;min-height:92px;max-height:132px;overflow-y:auto;font-size:11px;font-weight:800;text-transform:uppercase;display:flex;flex-direction:column;gap:3px}
+
+.party-strip{grid-column:2/4;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.party-cards{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:12px}
+.p-card{border:3px solid var(--ink);background:var(--card);padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;min-height:122px}
+.p-hp{font-weight:900;font-size:14px;font-family:monospace;text-align:center}
+.p-name{font-weight:900;font-size:14px;text-align:center;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p-role{font-size:11px;color:var(--muted);text-align:center}
+.p-status{font-weight:900;font-size:13px;text-align:center}
+.p-status.done{color:var(--green)}
+.p-status.wait{color:var(--ink)}
+
+.gold-box{display:flex;align-items:center;gap:8px;padding:10px 14px;border:3px solid var(--ink);border-radius:12px;background:var(--card);font-weight:900;font-size:20px;font-family:monospace}
+.coin{width:28px;height:20px;border-radius:50%;background:var(--gold);border:2px solid var(--ink);display:inline-block}
+
+@media(max-width:1050px){
+  .board{grid-template-columns:1fr 1fr;grid-template-rows:auto}
+  .arena{grid-column:1/3;grid-row:1;border-radius:36px}
+  .log-box{grid-column:1;grid-row:2}
+  .q-box{grid-column:2;grid-row:2}
+  .notices-box{grid-column:1/3;grid-row:3}
+  .party-strip{grid-column:1/3;grid-row:4;grid-template-columns:1fr}
+  .party-cards{grid-template-columns:repeat(2,minmax(130px,1fr))}
+}
+@media(max-width:600px){
+  .board{grid-template-columns:1fr}
+  .arena,.log-box,.q-box,.notices-box,.party-strip{grid-column:1;grid-row:auto}
+  .party-cards{grid-template-columns:1fr 1fr}
+  .answers-2x2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="row">
+    <span class="brand-title">Bond Adventure</span>
+    <span class="small mono" id="roomPill"></span>
+  </div>
+  <div class="row">
+    <div class="net-pill" id="netBadge">
+      <span class="dot" id="netDot"></span>
+      <span id="connection">НЕ В СЕТИ</span>
+      <span class="small" id="netMode"></span>
+    </div>
+    <button id="topCopy" class="hidden" style="padding:6px 10px;font-size:12px">Код</button>
+    <button id="topLeave" class="danger hidden" style="padding:6px 10px;font-size:12px">Выйти</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="lobby" class="lobby-grid">
+    <div class="panel">
+      <h2 style="margin:0 0 8px">Создать комнату</h2>
+      <p class="small" style="margin:0 0 12px">Ведущий создаёт комнату и передаёт код друзьям.</p>
+      <div class="row">
+        <input id="name" maxlength="16" placeholder="Имя" value="Игрок">
+        <button id="create" class="accent">Создать</button>
+      </div>
+      <div id="lobbyMsg" class="small" style="margin-top:12px">Нужен интернет для подключения.</div>
+    </div>
+    <div class="panel">
+      <h2 style="margin:0 0 8px">Войти в комнату</h2>
+      <p class="small" style="margin:0 0 12px">Введите код комнаты от ведущего.</p>
+      <div class="row">
+        <input id="roomCode" maxlength="6" placeholder="КОД" class="mono" style="width:120px;text-transform:uppercase">
+        <button id="join">Войти</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="readyRoom" class="hidden panel" style="max-width:860px;margin:20px auto">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <div>
+        <div class="small">КОМНАТА ПОДГОТОВКИ</div>
+        <div class="mono" style="font-size:28px;font-weight:900" id="readyCodeLabel">------</div>
+      </div>
+      <div class="row">
+        <select id="roleSelect">
+          <option value="warrior">Воин (+2 урона)</option>
+          <option value="healer">Лекарь (+1 HP)</option>
+          <option value="alchemist">Алхимик (+2 золота)</option>
+        </select>
+        <button id="readyBtn" class="accent">Готов</button>
+      </div>
+    </div>
+    <div class="players-grid" id="readyPlayers"></div>
+    <div id="readyStatus" class="small" style="margin-top:12px"></div>
+  </section>
+
+  <section id="game" class="hidden board">
+    <aside class="log-box">
+      <div class="log-list" id="adventureFeed" aria-live="polite"></div>
+    </aside>
+
+    <section class="arena">
+      <div class="arena-top">
+        <span class="mono" id="stage">ЭТАП 1/5</span>
+        <span class="mono" id="levelLabel">УР. 1</span>
+        <span class="mono" id="winsLabel">ПОБЕД: 0</span>
+      </div>
+      <div class="enemy-title" id="enemyName">SLIME</div>
+      <div class="sprite-wrap" id="monsterArt"></div>
+      <div class="hp-wrap">
+        <div class="hp-meta" id="enemyHp">18 HP</div>
+        <div class="hp-bar"><span id="enemyBar" style="width:100%"></span></div>
+      </div>
+    </section>
+
+    <section class="q-box">
+      <div class="q-head" id="questionTitle">ВОПРОС</div>
+      <div class="q-body">
+        <p class="q-text" id="question">Ожидание...</p>
+        <div class="answers-2x2" id="answers"></div>
+        <div class="q-timer" id="roundTimer">осталось 25 секунд</div>
+      </div>
+    </section>
+
+    <aside class="notices-box" id="noticeFeed" aria-live="polite"></aside>
+
+    <section class="party-strip">
+      <div class="party-cards" id="players"></div>
+      <div class="gold-box" title="Золото отряда">
+        <span class="coin"></span>
+        <span id="gold">0</span>
+      </div>
+    </section>
+  </section>
 </main>
+
 <script>
 const $=id=>document.getElementById(id);
+const ROUND_TIME=25;
+const ROLES={
+  warrior:{name:"Воин",bonus:"+2 урона"},
+  healer:{name:"Лекарь",bonus:"+1 HP"},
+  alchemist:{name:"Алхимик",bonus:"+2 золота"}
+};
 const BANK=[
-{q:"Какой инструмент лучше всего подходит, чтобы измерить температуру?",a:["Термометр","Компас","Барометр","Секундомер"],c:0},
-{q:"Какая планета известна своими кольцами?",a:["Марс","Сатурн","Венера","Меркурий"],c:1},
-{q:"Сколько будет 9 × 7?",a:["56","63","72","69"],c:1},
-{q:"Как называется столица Японии?",a:["Киото","Осака","Токио","Нагоя"],c:2},
-{q:"Какой из этих языков программирования чаще всего используют для веб-страниц вместе с HTML?",a:["CSS","JavaScript","SQL","Bash"],c:1},
-{q:"Что тяжелее: килограмм железа или килограмм пуха?",a:["Железо","Пух","Одинаково","Зависит от объёма"],c:2},
-{q:"Как называется самая большая планета Солнечной системы?",a:["Земля","Юпитер","Нептун","Сатурн"],c:1},
-{q:"В какой игре есть персонажи Дота 2?",a:["League of Legends","Dota 2","Valorant","Overwatch"],c:1},
-{q:"Какой океан самый большой?",a:["Атлантический","Индийский","Тихий","Северный Ледовитый"],c:2},
-{q:"Сколько сторон у шестиугольника?",a:["5","6","7","8"],c:1},
-{q:"Какой металл обозначается символом Fe?",a:["Медь","Железо","Серебро","Золото"],c:1},
-{q:"Что из этого является браузером?",a:["Firefox","Linux","Python","Discord"],c:0}
+  {q:"Какой инструмент измеряет температуру?",a:["Термометр","Компас","Барометр","Секундомер"],c:0},
+  {q:"Какая планета известна кольцами?",a:["Марс","Сатурн","Венера","Меркурий"],c:1},
+  {q:"Сколько будет 9 x 7?",a:["56","63","72","69"],c:1},
+  {q:"Столица Японии?",a:["Киото","Осака","Токио","Нагоя"],c:2},
+  {q:"Язык логики веб-страниц?",a:["CSS","JavaScript","SQL","HTML"],c:1},
+  {q:"Что тяжелее: 1 кг железа или 1 кг пуха?",a:["Железо","Пух","Одинаково","Зависит"],c:2},
+  {q:"Самая большая планета системы?",a:["Земля","Юпитер","Нептун","Сатурн"],c:1},
+  {q:"Самый большой океан?",a:["Атлантический","Индийский","Тихий","Северный"],c:2},
+  {q:"Сколько сторон у шестиугольника?",a:["5","6","7","8"],c:1},
+  {q:"Символ железа?",a:["Cu","Fe","Ag","Au"],c:1},
+  {q:"Что из этого браузер?",a:["Firefox","Linux","Python","Discord"],c:0},
+  {q:"Сколько минут в 3 часах?",a:["120","150","180","210"],c:2}
 ];
-const ENEMIES=[["Слизень из чащи","SLIME",18],["Лесной гоблин","GOBLIN",24],["Каменный голем","GOLEM",32],["Теневой рыцарь","KNIGHT",40],["Древний дракон","DRAGON",55]];
-let peer,host=false,hostConn=null,conns=[],players=[],state=null,myId=null,answered=false,room="",joiningTimer=null;
+const ENEMIES=[
+  ["SLIME","slime",18],
+  ["GOBLIN","goblin",26],
+  ["GOLEM","golem",34],
+  ["KNIGHT","knight",42],
+  ["DRAGON","dragon",58]
+];
+
+function renderSprite(kind){
+  if(kind==="slime")return '<svg width="150" height="120" viewBox="0 0 150 120"><circle cx="75" cy="66" r="50" fill="#22c55e" stroke="#111318" stroke-width="4"/><circle cx="58" cy="58" r="6" fill="#111318"/><circle cx="92" cy="58" r="6" fill="#111318"/></svg>';
+  if(kind==="goblin")return '<svg width="150" height="120" viewBox="0 0 150 120"><polygon points="75,14 128,96 22,96" fill="#65a30d" stroke="#111318" stroke-width="4"/><circle cx="60" cy="68" r="6" fill="#fef08a"/><circle cx="90" cy="68" r="6" fill="#fef08a"/></svg>';
+  if(kind==="golem")return '<svg width="150" height="120" viewBox="0 0 150 120"><rect x="32" y="22" width="86" height="82" rx="10" fill="#9ca3af" stroke="#111318" stroke-width="4"/><rect x="52" y="46" width="16" height="10" fill="#111318"/><rect x="82" y="46" width="16" height="10" fill="#111318"/></svg>';
+  if(kind==="knight")return '<svg width="150" height="120" viewBox="0 0 150 120"><rect x="42" y="18" width="66" height="86" rx="16" fill="#60a5fa" stroke="#111318" stroke-width="4"/><line x1="50" y1="54" x2="100" y2="54" stroke="#111318" stroke-width="6"/></svg>';
+  return '<svg width="150" height="120" viewBox="0 0 150 120"><polygon points="75,10 138,70 108,108 42,108 12,70" fill="#ef4444" stroke="#111318" stroke-width="4"/><circle cx="56" cy="62" r="7" fill="#fef08a"/><circle cx="94" cy="62" r="7" fill="#fef08a"/></svg>';
+}
+
+let peer=null,host=false,hostConn=null,conns=[],players=[],state=null,myId=null,answered=false,room="";
+let joiningTimer=null,roundInterval=null,runId=0;
 let adventureEvents=[],gameNotices=[];
-// Пароля в коде нет: он берётся из ссылки вида  .../bond-adventure/#key=USERNAME:PASSWORD
-// Для проверки TURN добавьте в конец ссылки &relay
+
 const [KEY,MODE]=location.hash.startsWith("#key=")?location.hash.slice(5).split("&"):[""];
-const [TURN_USER,TURN_PASS]=decodeURIComponent(KEY).split(":");
+const [TURN_USER,TURN_PASS]=decodeURIComponent(KEY||"").split(":");
 const TURN_URLS=["turn:global.relay.metered.ca:80","turn:global.relay.metered.ca:80?transport=tcp","turn:global.relay.metered.ca:443","turns:global.relay.metered.ca:443?transport=tcp"];
 const ICE=[{urls:["stun:stun.l.google.com:19302","stun:stun.cloudflare.com:3478"]}];
 if(TURN_USER&&TURN_PASS)ICE.push({urls:TURN_URLS,username:TURN_USER,credential:TURN_PASS});
 const PEER_OPTIONS={debug:1,config:{iceServers:ICE,iceTransportPolicy:MODE==="relay"?"relay":"all"}};
+$("netMode").textContent=MODE==="relay"?"[RELAY]":(TURN_USER&&TURN_PASS?"[TURN]":"[STUN]");
 window.addEventListener("hashchange",()=>location.reload());
+
+function setOnline(text,level=""){
+  $("connection").textContent=text;
+  $("netDot").className="dot"+(level?" "+level:"");
+}
 function msg(t){$("lobbyMsg").textContent=t}
-function addFeed(list,kind,textValue){list.push({kind,text:String(textValue),time:Date.now()});if(list.length>120)list.splice(0,list.length-120)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function addFeed(list,kind,text){list.push({kind,text:String(text)});if(list.length>120)list.splice(0,list.length-120)}
 function log(t,kind="info"){addFeed(adventureEvents,kind,t);renderFeeds()}
 function notice(t,kind="info"){addFeed(gameNotices,kind,t);renderFeeds()}
-function renderFeed(target,items,empty){const el=$(target);if(!el)return;el.innerHTML=items.length?items.map(x=>`<div class="feed-item ${esc(x.kind||"info")}">${esc(x.text)}</div>`).join(""):`<div class="feed-empty">${esc(empty)}</div>`;el.scrollTop=el.scrollHeight}
-function renderFeeds(){renderFeed("adventureFeed",adventureEvents,"Приключение только начинается.");renderFeed("noticeFeed",gameNotices,"Пока нет уведомлений.")}
-function waitingNames(){return players.filter(p=>!state||state.answers[p.id]===undefined).map(p=>p.name)}
-function updateAnswerNotice(){if(!state||state.resolved)return;const answeredCount=Object.keys(state.answers||{}).length;const waiting=waitingNames();notice(`Ответили: ${answeredCount}/${players.length}. ${waiting.length?"Ждём: "+waiting.join(", "):"Все ответили."}`)}
-function setOnline(t){$("connection").textContent=t}
-if(!(TURN_USER&&TURN_PASS))msg("Ссылка без ключа: из другой сети подключиться может не получиться.");
-function makeState(){return {stage:0,hp:30,gold:0,level:1,wins:0,enemyHp:18,enemyMax:18,enemy:0,q:0,answers:{},round:0,resolved:false,ended:false}}
-function render(){
- if(!state)return;
- $("codeLabel").textContent=room;$("stage").textContent=Math.min(state.stage+1,5)+" / 5";$("hp").textContent=state.hp;$("gold").textContent=state.gold;$("level").textContent=state.level;$("wins").textContent=state.wins;
- let e=ENEMIES[state.enemy]||ENEMIES[4];$("enemyName").textContent=e[0];$("monster").textContent=e[1];$("enemyHp").textContent=Math.max(0,state.enemyHp)+" / "+state.enemyMax+" HP";$("enemyBar").style.width=Math.max(0,state.enemyHp/state.enemyMax*100)+"%";
- $("players").innerHTML=players.map(p=>`<div class="player">${esc(p.name)} ${p.id===myId?"(вы)":""} ${p.host?"(ведущий)":""}</div>`).join("");
- if(state.ended){$("questionTitle").textContent=state.hp>0?"ПОБЕДА!":"ПОРАЖЕНИЕ";$("question").textContent=state.hp>0?"Вы прошли прототип кампании!":"Отряд пал. Попробуйте ещё раз.";$("answers").innerHTML=host?'<button onclick="restart()">Начать новый забег</button>':'';return}
- let q=BANK[state.q%BANK.length];$("questionTitle").textContent="Вопрос "+(state.stage+1);$("question").textContent=q.q;
- $("answers").innerHTML=q.a.map((a,i)=>`<button ${answered||state.resolved||state.answers[myId]!==undefined?"disabled":""} onclick="answer(${i})">${["A","B","C","D"][i]}. ${esc(a)}</button>`).join("");
- $("waiting").textContent=state.resolved?"Ответы приняты. Ведущий завершает ход.":answered?"Ваш ответ отправлен. Ждём остальных игроков...":"Выберите ответ. Каждый игрок отвечает самостоятельно.";
+function renderFeed(id,items,cls){
+  const el=$(id);if(!el)return;
+  const nearBottom=el.scrollHeight-el.scrollTop-el.clientHeight<40;
+  el.innerHTML=items.map(x=>`<div class="${cls} ${esc(x.kind)}">${esc(x.text)}</div>`).join("");
+  if(nearBottom)el.scrollTop=el.scrollHeight;
 }
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderFeeds(){
+  renderFeed("adventureFeed",adventureEvents,"log-line");
+  renderFeed("noticeFeed",gameNotices,"notice-line");
+}
+if(!(TURN_USER&&TURN_PASS))msg("Нет TURN-ключа в ссылке: из разных сетей связь может не пройти.");
+
+function makeState(phase="ready"){
+  runId++;
+  return {
+    phase,runId,stage:0,hp:15,maxHp:15,gold:0,level:1,wins:0,
+    enemyHp:ENEMIES[0][2],enemyMax:ENEMIES[0][2],enemy:0,
+    q:Math.floor(Math.random()*BANK.length),
+    answers:{},round:0,resolved:false,ended:false,
+    deadline:Date.now()+ROUND_TIME*1000
+  };
+}
 function snapshot(){return {players,state,room,adventureEvents,gameNotices}}
-function broadcast(){conns=conns.filter(c=>c.open);conns.forEach(c=>{try{c.send({type:"sync",data:snapshot()})}catch(e){}});render();renderFeeds()}
-function setGame(){$("lobby").classList.add("hidden");$("game").classList.remove("hidden");render();renderFeeds()}
-function errorText(e){const t=e&&e.type?e.type:"unknown";const map={"peer-unavailable":"Комната не найдена. Проверьте код и убедитесь, что ведущий не закрыл игру.","network":"Не удалось связаться с сервером сигнализации PeerJS.","socket-error":"Ошибка WebSocket-соединения с PeerJS.","socket-closed":"Сервер PeerJS закрыл соединение.","server-error":"Сервер PeerJS недоступен.","unavailable-id":"Этот код комнаты уже занят. Создайте комнату заново.","webrtc":"Браузерам не удалось установить WebRTC-соединение. Возможно, сеть блокирует прямое соединение.","browser-incompatible":"Браузер не поддерживает необходимые функции WebRTC.","disconnected":"Соединение с сервером потеряно."};return map[t]||("Ошибка сети: "+(e&&e.message?e.message:t))}
-function createPeer(id){return new Promise((resolve,reject)=>{
- try{peer=id?new Peer(id,PEER_OPTIONS):new Peer(PEER_OPTIONS)}catch(e){reject(e);return}
- let settled=false;const timer=setTimeout(()=>{if(!settled){settled=true;reject(new Error("Тайм-аут подключения к серверу PeerJS"))}},15000);
- peer.on("open",()=>{if(!settled){settled=true;clearTimeout(timer);resolve(peer)}});
- peer.on("error",e=>{console.error("PeerJS:",e);if(!settled){settled=true;clearTimeout(timer);reject(e)}else{msg(errorText(e));setOnline("ОШИБКА СЕТИ")}});
- })}
-function clearJoinTimer(){if(joiningTimer){clearTimeout(joiningTimer);joiningTimer=null}}
-function resetPeer(){clearJoinTimer();try{if(hostConn)hostConn.close()}catch(e){}try{if(peer)peer.destroy()}catch(e){}peer=null;hostConn=null;conns=[]}
-$("create").onclick=async()=>{
- if(!window.Peer){msg("Не удалось загрузить сетевой модуль. Обновите страницу.");return}
- resetPeer();let n=$("name").value.trim()||"Игрок";room=Math.random().toString(36).slice(2,8).toUpperCase();host=true;myId="p-"+Math.random().toString(36).slice(2,10);$("create").disabled=true;msg("Подключаемся к серверу комнат...");setOnline("СОЗДАНИЕ КОМНАТЫ");
- try{
- await createPeer("bondadv-"+room.toLowerCase());players=[{id:myId,name:n,host:true}];state=makeState();adventureEvents=[];gameNotices=[];log("Комната создана. Отряд собирается в путь.");notice("Вы создали комнату и стали ведущим.");
- peer.on("connection",c=>{
-  c.on("open",()=>{if(!conns.includes(c))conns.push(c)});
-  c.on("data",d=>handleHost(c,d));
-  c.on("close",()=>{conns=conns.filter(x=>x!==c);const gone=players.find(p=>p.id===c.peer);players=players.filter(p=>p.id!==c.peer);if(gone){notice(gone.name+" отключился от комнаты.");log(gone.name+" покинул отряд.","bad")}if(state&&!state.resolved){delete state.answers[c.peer];if(players.length&&Object.keys(state.answers).length>=players.length){resolveRound();return}}updateAnswerNotice();broadcast()});
-  c.on("error",e=>{console.error("DataConnection:",e);msg(errorText(e))});
- });
- setGame();setOnline("КОМНАТА СОЗДАНА");log("Комната создана. Отправьте друзьям код "+room+".");msg("Комната готова. Код: "+room);
- }catch(e){console.error(e);msg(errorText(e));setOnline("НЕ В СЕТИ");resetPeer()}finally{$("create").disabled=false}
-};
-$("join").onclick=async()=>{
- let code=$("roomCode").value.trim().toUpperCase(),n=$("name").value.trim()||"Игрок";if(code.length<4){msg("Введите код комнаты.");return}
- resetPeer();host=false;$("join").disabled=true;msg("Подключаемся к серверу комнат...");setOnline("ПОДКЛЮЧЕНИЕ");
- try{
- await createPeer();myId=peer.id;let c=peer.connect("bondadv-"+code.toLowerCase(),{reliable:true,serialization:"json"});hostConn=c;
- joiningTimer=setTimeout(()=>{if(!$("game").classList.contains("hidden"))return;msg("Время ожидания ответа ведущего истекло. Проверьте код и попробуйте ещё раз.");setOnline("ТАЙМ-АУТ");try{c.close()}catch(e){}},20000);
- c.on("open",()=>{setOnline("КАНАЛ ОТКРЫТ");msg("Канал связи открыт. Ожидаем подтверждение от ведущего...");try{c.send({type:"join",name:n})}catch(e){msg("Не удалось отправить запрос на вход.")}});
- c.on("data",d=>{
-  if(!d||typeof d!=="object")return;
-  if(d.type==="welcome"){
-   clearJoinTimer();room=d.data.room;players=d.data.players||[];state=d.data.state;adventureEvents=d.data.adventureEvents||[];gameNotices=d.data.gameNotices||[];answered=false;
-   if(!players.some(p=>p.id===myId))players.push({id:myId,name:n,host:false});
-   setGame();setOnline("В ИГРЕ");notice("Вы подключились к комнате "+room+".");renderFeeds();msg("Вы подключились к комнате "+room+".");
+function broadcast(){
+  conns=conns.filter(c=>c.open);
+  conns.forEach(c=>{try{c.send({type:"sync",data:snapshot()})}catch(e){}});
+  syncScreen();
+}
+function stopRoundTimer(){if(roundInterval){clearInterval(roundInterval);roundInterval=null}}
+function startRoundTimer(){
+  stopRoundTimer();
+  roundInterval=setInterval(()=>{
+    if(!state||state.phase!=="playing"||state.ended||state.resolved){$("roundTimer").textContent="--";return}
+    const left=Math.max(0,Math.ceil((state.deadline-Date.now())/1000));
+    $("roundTimer").textContent=`осталось ${left} секунд`;
+    if(host&&left===0)resolveRound(true);
+  },250);
+}
+function showLobby(){
+  stopRoundTimer();
+  $("lobby").classList.remove("hidden");
+  $("readyRoom").classList.add("hidden");
+  $("game").classList.add("hidden");
+  $("topCopy").classList.add("hidden");
+  $("topLeave").classList.add("hidden");
+  $("roomPill").textContent="";
+}
+function syncScreen(){
+  if(!state){showLobby();return}
+  $("lobby").classList.add("hidden");
+  $("topCopy").classList.remove("hidden");
+  $("topLeave").classList.remove("hidden");
+  $("roomPill").textContent="КОМНАТА "+room;
+  if(state.phase==="ready"){
+    stopRoundTimer();
+    $("readyRoom").classList.remove("hidden");
+    $("game").classList.add("hidden");
+    renderReady();
+  }else{
+    $("readyRoom").classList.add("hidden");
+    $("game").classList.remove("hidden");
+    renderGame();
+    renderFeeds();
+    startRoundTimer();
   }
-  if(d.type==="sync"&&d.data&&d.data.state){if(!$("game").classList.contains("hidden")){players=d.data.players||players;if(!state||state.round!==d.data.state.round)answered=false;state=d.data.state;if(Array.isArray(d.data.adventureEvents))adventureEvents=d.data.adventureEvents;if(Array.isArray(d.data.gameNotices))gameNotices=d.data.gameNotices;render();renderFeeds()}}
-  if(d.type==="notice")log(d.text||"");
- });
- c.on("error",e=>{console.error("DataConnection:",e);clearJoinTimer();msg(errorText(e));setOnline("ОШИБКА ПОДКЛЮЧЕНИЯ")});
- c.on("close",()=>{clearJoinTimer();setOnline("СОЕДИНЕНИЕ ПОТЕРЯНО");msg("Связь с ведущим потеряна. Обновите страницу и подключитесь снова.")});
- }catch(e){console.error(e);clearJoinTimer();msg(errorText(e));setOnline("НЕ В СЕТИ");resetPeer()}finally{$("join").disabled=false}
+}
+function renderReady(){
+  $("readyCodeLabel").textContent=room;
+  const me=players.find(p=>p.id===myId);
+  if(me){
+    $("roleSelect").value=me.role||"warrior";
+    $("roleSelect").disabled=!!me.ready;
+    $("readyBtn").textContent=me.ready?"Не готов":"Готов";
+    $("readyBtn").className=me.ready?"ok":"accent";
+  }
+  const readyCount=players.filter(p=>p.ready).length;
+  $("readyPlayers").innerHTML=players.map(p=>{
+    const r=ROLES[p.role]||ROLES.warrior;
+    return `<div class="ready-card ${p.ready?"is-ready":""}"><strong>${esc(p.name)} ${p.id===myId?"(вы)":""}</strong><div class="small">${esc(r.name)} • ${esc(r.bonus)}</div><div class="mono" style="margin-top:6px;font-weight:800">${p.ready?"ГОТОВ":"ЖДЁМ"}</div></div>`;
+  }).join("");
+  $("readyStatus").textContent=`Готовы: ${readyCount}/${players.length}. Старт автоматически.`;
+}
+function renderGame(){
+  if(!state)return;
+  const e=ENEMIES[state.enemy]||ENEMIES[4];
+  $("stage").textContent=`ЭТАП ${Math.min(state.stage+1,5)}/5`;
+  $("levelLabel").textContent=`УР. ${state.level}`;
+  $("winsLabel").textContent=`ПОБЕД: ${state.wins}`;
+  $("enemyName").textContent=e[0];
+  $("monsterArt").innerHTML=renderSprite(e[1]);
+  $("enemyHp").textContent=Math.max(0,state.enemyHp)+" HP";
+  $("enemyBar").style.width=Math.max(0,state.enemyHp/state.enemyMax*100)+"%";
+  $("gold").textContent=state.gold;
+
+  $("players").innerHTML=players.map(p=>{
+    const r=ROLES[p.role]||ROLES.warrior;
+    const done=state.answers[p.id]!==undefined;
+    return `<div class="p-card"><div class="p-hp">HP ${Math.max(0,state.hp)}/${state.maxHp}</div><div class="p-name">${esc(p.name)}${p.id===myId?" *":""}</div><div class="p-role">${esc(r.name)}</div><div class="p-status ${done?"done":"wait"}">${done?"ответил":"ждём"}</div></div>`;
+  }).join("");
+
+  if(state.ended){
+    $("questionTitle").textContent=state.hp>0?"ПОБЕДА":"ПОРАЖЕНИЕ";
+    $("question").textContent=state.hp>0?"Кампания пройдена.":"Отряд пал.";
+    $("answers").innerHTML=host?'<button class="ans-btn" style="grid-column:1/-1;justify-content:center;align-items:center" onclick="restart()"><span class="ans-key">В ЛОББИ</span></button>':'';
+    $("roundTimer").textContent=host?"нажмите для рестарта":"ожидание ведущего";
+    return;
+  }
+  const q=BANK[state.q%BANK.length];
+  $("questionTitle").textContent="ВОПРОС "+(state.stage+1);
+  $("question").textContent=q.q;
+  const locked=answered||state.resolved||state.answers[myId]!==undefined;
+  $("answers").innerHTML=q.a.map((a,i)=>`<button class="ans-btn" ${locked?"disabled":""} onclick="answer(${i})"><span class="ans-key">${["A","B","C","D"][i]}</span><span class="ans-val">${esc(a)}</span></button>`).join("");
+}
+function errorText(e){
+  const t=e&&e.type?e.type:"unknown";
+  const map={"peer-unavailable":"Комната не найдена.","network":"Ошибка сети PeerJS.","webrtc":"Ошибка WebRTC.","disconnected":"Соединение потеряно."};
+  return map[t]||("Ошибка: "+t);
+}
+function clearJoinTimer(){if(joiningTimer){clearTimeout(joiningTimer);joiningTimer=null}}
+function resetPeer(){
+  clearJoinTimer();stopRoundTimer();
+  try{if(hostConn)hostConn.close()}catch(e){}
+  try{if(peer)peer.destroy()}catch(e){}
+  peer=null;hostConn=null;conns=[];
+}
+function createPeer(id){
+  return new Promise((resolve,reject)=>{
+    try{peer=id?new Peer(id,PEER_OPTIONS):new Peer(PEER_OPTIONS)}catch(e){reject(e);return}
+    let done=false;
+    const t=setTimeout(()=>{if(!done){done=true;reject(new Error("Тайм-аут"))}},15000);
+    peer.on("open",()=>{if(!done){done=true;clearTimeout(t);resolve(peer)}});
+    peer.on("error",e=>{if(!done){done=true;clearTimeout(t);reject(e)}else{msg(errorText(e));setOnline("ОШИБКА","err")}});
+  });
+}
+function removePlayer(peerId,reason){
+  const gone=players.find(p=>p.id===peerId);
+  players=players.filter(p=>p.id!==peerId);
+  if(gone){
+    notice(`${gone.name} вышел`,"bad");
+    log(`Раунд ${state?state.round+1:1} - ${gone.name} ${reason||"вышел"}`,"bad");
+  }
+  if(!state)return;
+  if(state.phase==="ready"){checkAllReady()}
+  else if(state.phase==="playing"&&!state.resolved&&!state.ended){
+    delete state.answers[peerId];
+    if(players.length&&Object.keys(state.answers).length>=players.length){resolveRound(false);return}
+  }
+  broadcast();
+}
+function checkAllReady(){
+  if(!host||!state||state.phase!=="ready")return;
+  if(players.length>0&&players.every(p=>p.ready)){
+    state.phase="playing";
+    state.deadline=Date.now()+ROUND_TIME*1000;
+    notice("Все готовы, старт","good");
+    broadcast();
+  }
+}
+function leaveCurrentRoom(){
+  if(!host&&hostConn&&hostConn.open){try{hostConn.send({type:"leave"})}catch(e){}}
+  resetPeer();
+  host=false;players=[];state=null;myId=null;answered=false;room="";
+  adventureEvents=[];gameNotices=[];
+  setOnline("НЕ В СЕТИ","");
+  showLobby();
+  msg("Вы вышли из комнаты.");
+}
+
+$("create").onclick=async()=>{
+  if(!window.Peer){msg("PeerJS не загружен.");return}
+  resetPeer();
+  const n=$("name").value.trim()||"Игрок";
+  room=Math.random().toString(36).slice(2,8).toUpperCase();
+  host=true;myId="p-"+Math.random().toString(36).slice(2,10);
+  $("create").disabled=true;setOnline("СОЗДАНИЕ","warn");
+  try{
+    await createPeer("bondadv-"+room.toLowerCase());
+    players=[{id:myId,name:n,host:true,role:"warrior",ready:false}];
+    state=makeState("ready");
+    adventureEvents=[];gameNotices=[];
+    notice("Комната "+room+" создана","good");
+    peer.on("connection",c=>{
+      c.on("open",()=>{if(!conns.includes(c))conns.push(c)});
+      c.on("data",d=>handleHost(c,d));
+      c.on("close",()=>{conns=conns.filter(x=>x!==c);removePlayer(c.peer,"отключился")});
+      c.on("error",()=>setOnline("ОШИБКА","err"));
+    });
+    setOnline("В СЕТИ","ok");syncScreen();
+  }catch(e){msg(errorText(e));setOnline("ОШИБКА","err");resetPeer()}
+  finally{$("create").disabled=false}
 };
+
+$("join").onclick=async()=>{
+  const code=$("roomCode").value.trim().toUpperCase();
+  const n=$("name").value.trim()||"Игрок";
+  if(code.length<4){msg("Введите код.");return}
+  resetPeer();host=false;$("join").disabled=true;setOnline("ПОДКЛЮЧЕНИЕ","warn");
+  try{
+    await createPeer();myId=peer.id;
+    const c=peer.connect("bondadv-"+code.toLowerCase(),{reliable:true,serialization:"json"});
+    hostConn=c;
+    joiningTimer=setTimeout(()=>{if(state)return;msg("Тайм-аут.");setOnline("ТАЙМ-АУТ","err");try{c.close()}catch(e){}},20000);
+    c.on("open",()=>{setOnline("КАНАЛ","warn");c.send({type:"join",name:n})});
+    c.on("data",d=>{
+      if(!d||typeof d!=="object")return;
+      if(d.type==="welcome"){
+        clearJoinTimer();room=d.data.room;players=d.data.players||[];state=d.data.state;
+        adventureEvents=d.data.adventureEvents||[];gameNotices=d.data.gameNotices||[];
+        answered=false;setOnline("В СЕТИ","ok");syncScreen();
+      }
+      if(d.type==="sync"&&d.data&&d.data.state){
+        const prevRound=state?state.round:-1,prevRun=state?state.runId:-1;
+        players=d.data.players||players;state=d.data.state;
+        if(prevRound!==state.round||prevRun!==state.runId)answered=false;
+        if(Array.isArray(d.data.adventureEvents))adventureEvents=d.data.adventureEvents;
+        if(Array.isArray(d.data.gameNotices))gameNotices=d.data.gameNotices;
+        syncScreen();
+      }
+      if(d.type==="notice")msg(d.text||"");
+    });
+    c.on("error",e=>{clearJoinTimer();msg(errorText(e));setOnline("ОШИБКА","err")});
+    c.on("close",()=>{
+      clearJoinTimer();
+      if(state){resetPeer();state=null;players=[];room="";setOnline("ОТКЛЮЧЕНО","err");showLobby();msg("Связь прервана.")}
+    });
+  }catch(e){clearJoinTimer();msg(errorText(e));setOnline("ОШИБКА","err");resetPeer()}
+  finally{$("join").disabled=false}
+};
+
 function handleHost(c,d){
- if(!d||typeof d!=="object")return;
- if(d.type==="join"){
-  if(players.length>=4){c.send({type:"notice",text:"Комната заполнена. Максимум 4 игрока."});c.close();return}
-  let p={id:c.peer,name:String(d.name||"Игрок").slice(0,16),host:false};if(!players.some(x=>x.id===p.id))players.push(p);
-  try{c.send({type:"welcome",data:snapshot()})}catch(e){console.error(e)}
-  if(!conns.includes(c))conns.push(c);log(p.name+" присоединился к отряду.","good");notice(p.name+" вошёл в комнату.","good");updateAnswerNotice();broadcast();return;
- }
- if(d.type==="answer"&&state&&!state.resolved&&Number.isInteger(d.choice)&&d.choice>=0&&d.choice<=3){state.answers[c.peer]=d.choice;const responder=players.find(p=>p.id===c.peer);notice((responder?responder.name:"Игрок")+" ответил.","info");updateAnswerNotice();if(Object.keys(state.answers).length>=players.length)resolveRound();else broadcast()}
- if(d.type==="restart"&&host){state=makeState();answered=false;broadcast();log("Новый забег начинается!")}
+  if(!d||typeof d!=="object")return;
+  if(d.type==="join"){
+    if(players.length>=4){c.send({type:"notice",text:"Комната полна."});c.close();return}
+    const p={id:c.peer,name:String(d.name||"Игрок").slice(0,16),host:false,role:"warrior",ready:false};
+    if(!players.some(x=>x.id===p.id))players.push(p);
+    if(!conns.includes(c))conns.push(c);
+    c.send({type:"welcome",data:snapshot()});
+    notice(p.name+" подключился","good");
+    broadcast();return;
+  }
+  if(d.type==="leave"){conns=conns.filter(x=>x!==c);try{c.close()}catch(e){}removePlayer(c.peer,"вышел");return}
+  if(d.type==="role"&&state&&state.phase==="ready"&&ROLES[d.role]){
+    const p=players.find(x=>x.id===c.peer);if(p&&!p.ready){p.role=d.role;broadcast()}return;
+  }
+  if(d.type==="ready"&&state&&state.phase==="ready"){
+    const p=players.find(x=>x.id===c.peer);if(p){p.ready=!!d.ready;checkAllReady();broadcast()}return;
+  }
+  if(d.type==="answer"&&state&&state.phase==="playing"&&!state.resolved&&Number.isInteger(d.choice)&&d.choice>=0&&d.choice<=3){
+    state.answers[c.peer]=d.choice;
+    if(Object.keys(state.answers).length>=players.length)resolveRound(false);else broadcast();
+  }
 }
-window.answer=function(choice){if(!state||answered||state.resolved||state.answers[myId]!==undefined)return;answered=true;if(host){state.answers[myId]=choice;notice("Вы отправили ответ.","info");updateAnswerNotice();if(Object.keys(state.answers).length>=players.length)resolveRound();else broadcast()}else if(hostConn&&hostConn.open){hostConn.send({type:"answer",choice});render()}else{answered=false;msg("Нет соединения с ведущим. Переподключитесь.")}}
-function resolveRound(){
- if(!host||!state||state.resolved)return;
- const question=BANK[state.q%BANK.length],correct=question.c,total=players.length;
- const good=players.filter(p=>state.answers[p.id]===correct).length;
- const dmg=good===total?12:good>0?good*5:0;
- players.forEach(p=>{
-  const choice=state.answers[p.id];
-  if(choice===undefined){log(`${p.name}: не ответил.`,"bad");return}
-  if(choice===correct)log(`${p.name}: правильный ответ — ${question.a[correct]}.`,"good");
-  else log(`${p.name}: неправильный ответ «${question.a[choice]}». Правильно: «${question.a[correct]}».`,"bad");
- });
- state.enemyHp-=dmg;state.gold+=good*3;
- if(good===total)state.hp=Math.min(40,state.hp+2);else if(good===0)state.hp-=5;
- state.resolved=true;
- log(`Итог раунда: ${good}/${total} правильных. Урон противнику: ${dmg}. Получено золота: ${good*3}. Здоровье отряда: ${state.hp}.`,"info");
- if(good===total)log("Все ответили правильно: отряд восстановил 2 здоровья.","good");
- else if(good===0)log("Никто не ответил правильно: монстр нанёс отряду 5 урона.","bad");
- notice(`Раунд завершён. Правильных ответов: ${good}/${total}. Нанесено ${dmg} урона.`,"good");
- broadcast();setTimeout(nextStage,2300)
+
+$("roleSelect").onchange=()=>{
+  const role=$("roleSelect").value;
+  if(host){const me=players.find(p=>p.id===myId);if(me&&!me.ready){me.role=role;broadcast()}}
+  else if(hostConn&&hostConn.open)hostConn.send({type:"role",role});
+};
+$("readyBtn").onclick=()=>{
+  const me=players.find(p=>p.id===myId);if(!me)return;
+  const next=!me.ready;
+  if(host){me.ready=next;checkAllReady();broadcast()}
+  else if(hostConn&&hostConn.open)hostConn.send({type:"ready",ready:next});
+};
+$("topLeave").onclick=leaveCurrentRoom;
+$("topCopy").onclick=()=>navigator.clipboard?.writeText(room).then(()=>notice("Код скопирован: "+room));
+
+window.answer=function(choice){
+  if(!state||state.phase!=="playing"||answered||state.resolved||state.answers[myId]!==undefined)return;
+  answered=true;
+  if(host){
+    state.answers[myId]=choice;
+    if(Object.keys(state.answers).length>=players.length)resolveRound(false);else broadcast();
+  }else if(hostConn&&hostConn.open){hostConn.send({type:"answer",choice});renderGame()}
+  else answered=false;
+};
+
+function resolveRound(byTimeout){
+  if(!host||!state||state.resolved||state.phase!=="playing")return;
+  const q=BANK[state.q%BANK.length],correct=q.c,total=players.length;
+  let good=0,bonusDmg=0,bonusHeal=0,bonusGold=0;
+  players.forEach(p=>{
+    const choice=state.answers[p.id];
+    if(choice===undefined){log(`Вопрос ${state.round+1} - ${p.name} не ответил`,"bad");return}
+    if(choice===correct){
+      good++;
+      if(p.role==="warrior")bonusDmg+=2;
+      if(p.role==="healer")bonusHeal+=1;
+      if(p.role==="alchemist")bonusGold+=2;
+    }else{
+      log(`Вопрос ${state.round+1} - ${p.name} ошибся`,"bad");
+    }
+  });
+  const dmg=(good===total?12:good>0?good*5:0)+bonusDmg;
+  const gainedGold=good*3+bonusGold;
+  state.enemyHp-=dmg;state.gold+=gainedGold;
+  state.hp=Math.min(state.maxHp,state.hp+bonusHeal+(good===total?2:0));
+  if(good===0)state.hp-=5;
+  state.resolved=true;
+  log(`Вопрос ${state.round+1} - ${good}/${total} = ${dmg} ур.${byTimeout?" (тайм-аут)":""}`,"info");
+  broadcast();
+  setTimeout(nextStage,2200);
 }
-function nextStage(){if(!host||!state||!state.resolved)return;if(state.hp<=0){state.ended=true;broadcast();return}if(state.enemyHp<=0){state.wins++;state.stage++;state.level=1+Math.floor(state.wins/2);if(state.stage>=5){state.ended=true;broadcast();return}state.enemy=state.stage;state.enemyMax=ENEMIES[state.enemy][2];state.enemyHp=state.enemyMax;log("Победа! Вы нашли награду и встретили следующего противника.","good")}else{state.hp-=3;log("Монстр атакует отряд: -3 HP. Попробуйте снова!","bad")}state.q=(state.q+1)%BANK.length;state.answers={};state.round++;state.resolved=false;answered=false;broadcast()}
-window.restart=function(){if(host){state=makeState();answered=false;log("Новый забег начинается!","info");broadcast()}else if(hostConn&&hostConn.open)hostConn.send({type:"restart"})}
-$("copy").onclick=()=>navigator.clipboard?.writeText(room).then(()=>log("Код комнаты скопирован: "+room)).catch(()=>log("Код комнаты: "+room));
-</script></body></html>
+
+function nextStage(){
+  if(!host||!state||!state.resolved)return;
+  if(state.hp<=0){state.ended=true;broadcast();return}
+  if(state.enemyHp<=0){
+    state.wins++;state.stage++;state.level=1+Math.floor(state.wins/2);
+    if(state.stage>=5){state.ended=true;broadcast();return}
+    state.enemy=state.stage;state.enemyMax=ENEMIES[state.enemy][2];state.enemyHp=state.enemyMax;
+    log(`Этап ${state.stage} - победа`,"good");
+  }else{
+    state.hp-=3;
+    log(`Этап ${state.stage+1} - удар врага (-3 HP)`,"bad");
+  }
+  state.q=(state.q+1)%BANK.length;
+  state.answers={};state.round++;state.resolved=false;answered=false;
+  state.deadline=Date.now()+ROUND_TIME*1000;
+  broadcast();
+}
+
+window.restart=function(){
+  if(!host)return;
+  players.forEach(p=>p.ready=false);
+  state=makeState("ready");answered=false;
+  notice("Новый сбор отряда","info");
+  broadcast();
+};
+</script>
+</body>
+</html>
