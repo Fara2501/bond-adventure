@@ -46,18 +46,25 @@ button.danger{background:#fca5a5}
 .tab-btn.active{background:#fde047;box-shadow:3px 3px 0 var(--ink)}
 .lobby-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
 .players-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:12px}
-.ready-card{border:2px solid var(--ink);border-radius:12px;padding:12px;background:var(--paper)}
+.ready-card{border:2px solid var(--ink);border-radius:12px;padding:12px;background:var(--paper);display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .ready-card.is-ready{background:#dcfce7}
+.char-select-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px;margin:10px 0 4px}
+.char-btn{border:2px solid var(--ink);border-radius:10px;padding:8px 6px;background:var(--paper);box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:800}
+.char-btn.selected{background:#fde047;box-shadow:2px 2px 0 var(--ink)}
+.role-desc{border:2px solid var(--ink);border-radius:10px;padding:10px 12px;background:var(--paper);font-size:13px;margin:8px 0}
+.stance-box{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 4px}
+.portrait{width:54px;height:54px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.portrait-sm{width:46px;height:46px;display:flex;align-items:center;justify-content:center;margin:2px auto}
 
 /* Game board matching sketch */
-.board{display:grid;grid-template-columns:260px minmax(300px,1fr) 330px;grid-template-rows:minmax(360px,1fr) auto;gap:14px;align-items:stretch}
-.log-box{grid-column:1;grid-row:1;border:var(--border);background:var(--card);padding:12px;display:flex;flex-direction:column;min-height:360px}
-.log-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700}
+.board{display:grid;grid-template-columns:260px minmax(300px,1fr) 330px;grid-template-rows:380px auto;gap:14px;align-items:stretch}
+.log-box{grid-column:1;grid-row:1;border:var(--border);background:var(--card);padding:12px;display:flex;flex-direction:column;height:380px;max-height:380px;overflow:hidden;min-height:0}
+.log-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;padding-right:4px}
 .log-line.good{color:#15803d}
 .log-line.bad{color:#b91c1c}
 .log-line.info{color:var(--ink)}
 
-.arena{grid-column:2;grid-row:1;border:4px solid var(--ink);border-radius:64px;background:var(--card);padding:20px 26px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:360px}
+.arena{grid-column:2;grid-row:1;border:4px solid var(--ink);border-radius:64px;background:var(--card);padding:20px 26px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;height:380px;min-height:380px}
 .arena-top{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:800}
 .enemy-title{font-size:clamp(24px,3.2vw,38px);font-weight:900;letter-spacing:2px;text-transform:uppercase;margin:4px 0}
 .sprite-wrap{display:flex;align-items:center;justify-content:center;flex:1;width:100%}
@@ -66,9 +73,9 @@ button.danger{background:#fca5a5}
 .hp-bar{height:24px;border:3px solid var(--ink);background:#e5e7eb;overflow:hidden}
 .hp-bar>span{display:block;height:100%;background:var(--red);transition:width .25s}
 
-.q-box{grid-column:3;grid-row:1;border:var(--border);background:var(--card);display:flex;flex-direction:column;justify-content:space-between;min-height:360px}
+.q-box{grid-column:3;grid-row:1;border:var(--border);background:var(--card);display:flex;flex-direction:column;justify-content:space-between;height:380px;min-height:380px;overflow:hidden}
 .q-head{padding:12px 14px;border-bottom:var(--border);text-align:center;font-weight:900;font-size:18px}
-.q-body{padding:14px;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.q-body{padding:14px;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:12px;overflow-y:auto}
 .q-text{font-weight:800;font-size:15px;margin:0}
 .answers-2x2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ans-btn{border:3px solid var(--ink);border-radius:16px;padding:12px 10px;text-align:left;background:var(--card);box-shadow:none;min-height:68px;display:flex;flex-direction:column;gap:4px}
@@ -77,27 +84,28 @@ button.danger{background:#fca5a5}
 .ans-val{font-size:12px;font-weight:700;color:var(--muted)}
 .q-timer{text-align:center;font-weight:900;font-size:16px;padding-top:4px}
 
-.notices-box{grid-column:1;grid-row:2;border:var(--border);background:var(--card);padding:8px 10px;min-height:92px;max-height:132px;overflow-y:auto;font-size:11px;font-weight:800;text-transform:uppercase;display:flex;flex-direction:column;gap:3px}
+.notices-box{grid-column:1;grid-row:2;border:var(--border);background:var(--card);padding:8px 10px;height:152px;max-height:152px;overflow-y:auto;font-size:11px;font-weight:800;text-transform:uppercase;display:flex;flex-direction:column;gap:3px}
 
 .party-strip{grid-column:2/4;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
 .party-cards{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:12px}
-.p-card{border:3px solid var(--ink);background:var(--card);padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;min-height:122px}
+.p-card{border:3px solid var(--ink);background:var(--card);padding:8px 10px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;min-height:152px;gap:2px}
 .p-card.down{background:#fee2e2;opacity:.8}
 .p-hp{font-weight:900;font-size:14px;font-family:monospace;text-align:center}
-.p-name{font-weight:900;font-size:14px;text-align:center;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.p-role{font-size:11px;color:var(--muted);text-align:center}
+.p-char{font-size:12px;font-weight:800;color:var(--muted);text-align:center}
+.p-name{font-weight:900;font-size:14px;text-align:center;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .p-status{font-weight:900;font-size:13px;text-align:center}
 .p-status.done{color:var(--green)}
 .p-status.wait{color:var(--ink)}
+.p-status.miss{color:var(--red)}
 
 .gold-box{display:flex;align-items:center;gap:8px;padding:10px 14px;border:3px solid var(--ink);border-radius:12px;background:var(--card);font-weight:900;font-size:20px;font-family:monospace}
 .coin{width:28px;height:20px;border-radius:50%;background:var(--gold);border:2px solid var(--ink);display:inline-block}
 
 @media(max-width:1050px){
   .board{grid-template-columns:1fr 1fr;grid-template-rows:auto}
-  .arena{grid-column:1/3;grid-row:1;border-radius:36px}
-  .log-box{grid-column:1;grid-row:2}
-  .q-box{grid-column:2;grid-row:2}
+  .arena{grid-column:1/3;grid-row:1;border-radius:36px;height:auto;min-height:300px}
+  .log-box{grid-column:1;grid-row:2;height:260px;max-height:260px}
+  .q-box{grid-column:2;grid-row:2;height:auto;min-height:260px}
   .notices-box{grid-column:1/3;grid-row:3}
   .party-strip{grid-column:1/3;grid-row:4;grid-template-columns:1fr}
   .party-cards{grid-template-columns:repeat(2,minmax(130px,1fr))}
@@ -108,6 +116,47 @@ button.danger{background:#fca5a5}
   .party-cards{grid-template-columns:1fr 1fr}
   .answers-2x2{grid-template-columns:1fr}
 }
+/* крупный интерфейс по эскизу */
+body{font-size:19px}
+.wrap{max-width:1800px}
+.small{font-size:16px}
+.brand-title{font-size:26px}.net-pill{font-size:15px}
+.lobby-box,#readyRoom{max-width:1100px!important}
+.char-select-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.char-btn{font-size:18px}
+.role-desc{font-size:18px;line-height:1.5}
+.role-desc ul{margin:8px 0 0;padding-left:22px}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.stats span{border:2px solid var(--ink);border-radius:8px;padding:4px 10px;background:var(--card);font-weight:800}
+.log-list{font-size:17px}
+.notices-box{font-size:14px}
+.arena-top{font-size:18px}
+.sprite-wrap svg{width:min(60%,360px);height:auto}
+.q-head{font-size:24px}.q-text{font-size:22px}.ans-key{font-size:22px}.ans-val{font-size:18px;color:var(--ink)}.q-timer{font-size:22px}
+.status-list{border-top:var(--border);padding-top:8px;font-weight:800}
+.p-hp{font-size:19px}.p-char{font-size:17px}.p-name{font-size:19px}.p-status{font-size:18px}
+.p-card,.me-box .p-card{border-color:var(--green)}
+.p-card.down{border-color:var(--red)}
+.portrait-sm{width:auto;height:auto}
+.res-box{border:var(--border);background:var(--card);padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:900}
+.gold-box{font-size:30px}
+.party-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+.me-box{display:grid}
+@media(min-width:1051px){
+ .board{grid-template-columns:300px minmax(0,1fr) 390px;grid-template-rows:clamp(540px,64vh,700px) auto auto;grid-template-areas:"log arena q" "res party me" "note party me"}
+ .log-box{grid-area:log;height:auto;max-height:none}
+ .arena{grid-area:arena;height:auto;min-height:0}
+ .q-box{grid-area:q;height:auto;min-height:0}
+ .res-box{grid-area:res}
+ .notices-box{grid-area:note;height:96px}
+ .party-strip{grid-area:party;display:block}
+ .party-cards,.party-cards .p-card{height:100%}
+ .me-box{grid-area:me}
+}
+@media(max-width:1050px){.res-box,.me-box{grid-column:1/-1}.party-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.chip{display:inline-block;border:2px solid var(--ink);border-radius:8px;padding:1px 7px;margin:2px;font-size:15px;background:#fef9c3;cursor:help}
+button:disabled{pointer-events:none}
+#tip{position:fixed;z-index:20;max-width:320px;background:var(--ink);color:#fff;padding:10px 12px;border-radius:10px;font-size:16px;pointer-events:none}
 </style>
 </head>
 <body>
@@ -127,6 +176,7 @@ button.danger{background:#fca5a5}
   </div>
 </header>
 
+<div id="tip" class="hidden"></div>
 <main class="wrap">
   <section id="lobby" class="lobby-box">
     <div class="tabs" role="tablist">
@@ -165,19 +215,24 @@ button.danger{background:#fca5a5}
   </section>
 
   <section id="readyRoom" class="hidden panel" style="max-width:860px;margin:20px auto">
-    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
       <div>
         <div class="small">КОМНАТА ПОДГОТОВКИ</div>
         <div class="mono" style="font-size:28px;font-weight:900" id="readyCodeLabel">------</div>
       </div>
       <div class="row">
-        <select id="roleSelect">
-          <option value="warrior">Воин (+2 урона)</option>
-          <option value="healer">Лекарь (+1 HP)</option>
-          <option value="alchemist">Алхимик (+2 золота)</option>
-        </select>
         <button id="readyBtn" class="accent">Готов</button>
       </div>
+    </div>
+    <div class="small" style="font-weight:800">Выбор персонажа:</div>
+    <div class="char-select-grid" id="charPicker"></div>
+    <div class="role-desc" id="roleDesc"></div>
+    <div class="stance-box hidden" id="lyohaStanceBox">
+      <span class="small" style="font-weight:800">Начальная стойка Лёхи:</span>
+      <select id="stanceSelect">
+        <option value="ranged">Дальний (пистолеты, револьверы, снайперские винтовки)</option>
+        <option value="melee">Ближний (ножи, клинки, катаны)</option>
+      </select>
     </div>
     <div class="players-grid" id="readyPlayers"></div>
     <div id="readyStatus" class="small" style="margin-top:12px"></div>
@@ -197,7 +252,7 @@ button.danger{background:#fca5a5}
       <div class="enemy-title" id="enemyName">SLIME</div>
       <div class="sprite-wrap" id="monsterArt"></div>
       <div class="hp-wrap">
-        <div class="hp-meta" id="enemyHp">18 HP</div>
+        <div class="hp-meta" id="enemyHp">15 HP</div>
         <div class="hp-bar"><span id="enemyBar" style="width:100%"></span></div>
       </div>
     </section>
@@ -206,8 +261,10 @@ button.danger{background:#fca5a5}
       <div class="q-head" id="questionTitle">ВОПРОС</div>
       <div class="q-body">
         <p class="q-text" id="question">Ожидание...</p>
+        <div class="row" id="actions"></div>
         <div class="answers-2x2" id="answers"></div>
-        <div class="q-timer" id="roundTimer">осталось 25 секунд</div>
+        <div class="q-timer" id="roundTimer">осталось 30 секунд</div>
+        <div class="status-list" id="answerStatus"></div>
       </div>
     </section>
 
@@ -215,23 +272,35 @@ button.danger{background:#fca5a5}
 
     <section class="party-strip">
       <div class="party-cards" id="players"></div>
-      <div class="gold-box" title="Золото отряда">
-        <span class="coin"></span>
-        <span id="gold">0</span>
-      </div>
     </section>
+    <div class="res-box"><span>Твоё золото</span><div class="gold-box" title="Твоё золото"><span class="coin"></span><span id="gold">0</span></div></div>
+    <div class="me-box" id="myCard"></div>
   </section>
 </main>
 
 <script>
 const $=id=>document.getElementById(id);
-const ROUND_TIME=25;
-const BASE_HP=15;
-const ROLES={
-  warrior:{name:"Воин",bonus:"+2 урона",dmgPerHit:2,healPerHit:0,goldPerHit:0},
-  healer:{name:"Лекарь",bonus:"+1 HP",dmgPerHit:0,healPerHit:1,goldPerHit:0},
-  alchemist:{name:"Алхимик",bonus:"+2 золота",dmgPerHit:0,healPerHit:0,goldPerHit:2}
-};
+const ROUND_TIME=30;
+const BASE_HP=100;
+const even=n=>Math.round(n/2)*2;
+const TEAM_MULT=[2,2,1.5,1.25,1];
+
+const CHARACTERS=Object.fromEntries([
+ ["vitya","Витя","Лекарь","#60a5fa","#dbeafe",6,2],["kostya","Костя","Архимаг","#4ade80","#dcfce7",4,2],["sheva","Шева","Паладин","#fb923c","#ffedd5",8,3],["rusik","Русик","Маньяк","#f472b6","#fce7f3",10,3],["tyomych","Тёмыч","Священник","#facc15","#fef9c3",8,3],["lyoha","Лёха","Эльф","#c084fc","#f3e8ff",10,3],["andrey","Андрей","Шут","#2dd4bf","#ccfbf1",8,4]
+].map(([id,name,title,color,bg,baseDmg,goldPerHit])=>[id,{id,name,title,color,bg,baseDmg,goldPerHit}]));
+const CHAR_KEYS=Object.keys(CHARACTERS);
+
+function renderPortrait(charId,size=46){
+  const ch=CHARACTERS[charId]||CHARACTERS.vitya;
+  const letter=esc(ch.name.charAt(0).toUpperCase());
+  return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-label="${esc(ch.name)}">
+    <rect x="3" y="3" width="58" height="58" rx="14" fill="${ch.bg}" stroke="#111318" stroke-width="4"/>
+    <circle cx="32" cy="24" r="11" fill="${ch.color}" stroke="#111318" stroke-width="3"/>
+    <path d="M14 54c2-11 10-16 18-16s16 5 18 16" fill="${ch.color}" stroke="#111318" stroke-width="3"/>
+    <text x="32" y="29" text-anchor="middle" font-size="13" font-weight="900" font-family="Trebuchet MS,sans-serif" fill="#111318">${letter}</text>
+  </svg>`;
+}
+
 const BANK=[
   {q:"Какой инструмент измеряет температуру?",a:["Термометр","Компас","Барометр","Секундомер"],c:0},
   {q:"Какая планета известна кольцами?",a:["Марс","Сатурн","Венера","Меркурий"],c:1},
@@ -246,14 +315,12 @@ const BANK=[
   {q:"Что из этого браузер?",a:["Firefox","Linux","Python","Discord"],c:0},
   {q:"Сколько минут в 3 часах?",a:["120","150","180","210"],c:2}
 ];
-const ENEMIES=[
-  ["SLIME","slime",18],
-  ["GOBLIN","goblin",26],
-  ["GOLEM","golem",34],
-  ["KNIGHT","knight",42],
-  ["DRAGON","dragon",58]
-];
 
+// [name, sprite, hp, урон, барьер, дебафф]
+const ENEMIES=[["SLIME","slime",40,6,0,"poison"],["GOBLIN","goblin",70,8,12,"bleed"],["GOLEM","golem",120,14,40,"weak"],["KNIGHT","knight",200,20,60,"bleed"],["DRAGON","dragon",440,28,120,"burn"]];
+const FX={poison:"яд",bleed:"кровотечение",burn:"горение",weak:"слабость"};
+const SKILLS={fire:"Огненный шар",spirit:"Огненный дух",emp:"ЭМИ"};
+let pickSkill="",pickTarget="";
 function renderSprite(kind){
   if(kind==="slime")return '<svg width="150" height="120" viewBox="0 0 150 120"><circle cx="75" cy="66" r="50" fill="#22c55e" stroke="#111318" stroke-width="4"/><circle cx="58" cy="58" r="6" fill="#111318"/><circle cx="92" cy="58" r="6" fill="#111318"/></svg>';
   if(kind==="goblin")return '<svg width="150" height="120" viewBox="0 0 150 120"><polygon points="75,14 128,96 22,96" fill="#65a30d" stroke="#111318" stroke-width="4"/><circle cx="60" cy="68" r="6" fill="#fef08a"/><circle cx="90" cy="68" r="6" fill="#fef08a"/></svg>';
@@ -317,48 +384,33 @@ function renderFeeds(){
 }
 if(!(TURN_USER&&TURN_PASS))msg("Нет TURN-ключа в ссылке: из разных сетей связь может не пройти.");
 
-function makePlayer(id,name,isHost,role="warrior"){
-  return {id,name,host:isHost,role,ready:false,hp:BASE_HP,maxHp:BASE_HP};
+function makePlayer(id,name,isHost,role="vitya"){
+  return resetHero({id,name,host:isHost,role,stance:"ranged"});
 }
 function makeState(phase="ready"){
   runId++;
   return {
     phase,runId,stage:0,gold:0,level:1,wins:0,
     enemyHp:ENEMIES[0][2],enemyMax:ENEMIES[0][2],enemy:0,
+    enemyBarrier:ENEMIES[0][4],efx:{},
     q:Math.floor(Math.random()*BANK.length),
     answers:{},round:0,resolved:false,ended:false,
     deadline:Date.now()+ROUND_TIME*1000
   };
 }
+function resetHero(p){return Object.assign(p,{ready:false,hp:BASE_HP,maxHp:BASE_HP,gold:0,lastOutcome:"",streak:0,frenzy:0,spirit:0,fx:{},cd:{},skill:"",target:""})}
+function enemyHit(){return Math.max(2,even(ENEMIES[state.enemy][3]*TEAM_MULT[Math.min(4,activePlayers().length)])-(has("sheva")?2:0)-(state.efx.weak?4:0))}
+// урон по времени: тикает и в ход отряда, и в ход врага
+function tickDots(){
+  if(state.enemyHp>0)tickFx(state.efx,(d,k)=>{hitEnemy(d);log(`Враг получает ${d} урона: ${FX[k]}`,"good")},true);
+  activePlayers().forEach(p=>tickFx(p.fx,(d,k)=>{p.hp=Math.max(0,p.hp-d);log(`${p.name} теряет ${d} HP: ${FX[k]}`,"bad")},true));
+}
 function activePlayers(){return players.filter(p=>p.hp>0)}
-function healPlayers(amount){
-  if(amount<=0)return;
-  let left=amount;
-  const sorted=[...players].filter(p=>p.hp>0).sort((a,b)=>a.hp-b.hp);
-  while(left>0&&sorted.length){
-    let healed=false;
-    for(const p of sorted){
-      if(left<=0)break;
-      if(p.hp<p.maxHp){p.hp++;left--;healed=true}
-    }
-    if(!healed)break;
-  }
-}
-function damagePlayers(amount){
-  if(amount<=0)return;
-  let left=amount;
-  const alive=activePlayers();
-  if(!alive.length)return;
-  while(left>0){
-    const pool=activePlayers();
-    if(!pool.length)break;
-    for(const p of pool){
-      if(left<=0)break;
-      p.hp=Math.max(0,p.hp-1);
-      left--;
-    }
-  }
-}
+function has(role){return activePlayers().some(p=>p.role===role)}
+function hitEnemy(n){const a=Math.min(state.enemyBarrier,even(n*0.4));state.enemyBarrier-=a;state.enemyHp-=n-a;return n}
+function addFx(obj,k,turns,dmg){obj[k]={t:turns,d:dmg}}
+function tickFx(obj,fn,dot){for(const k in obj){if(!!obj[k].d!==dot)continue;if(dot)fn(obj[k].d,k);if(--obj[k].t<=0)delete obj[k]}}
+function debuff(p,k){const half=has("sheva"),weak=k==="weak";addFx(p.fx,k,weak?(half?1:2):(half?2:4),weak?0:half?2:4)}
 function snapshot(){return {players,state,room,adventureEvents,gameNotices}}
 function broadcast(){
   conns=conns.filter(c=>c.open);
@@ -403,22 +455,79 @@ function syncScreen(){
     startRoundTimer();
   }
 }
+function selectChar(role){
+  const me=players.find(p=>p.id===myId);
+  if(!me||me.ready||!CHARACTERS[role])return;
+  if(host){me.role=role;broadcast()}
+  else if(hostConn&&hostConn.open)hostConn.send({type:"role",role});
+}
+window.selectChar=selectChar;
+
+const ABILITIES={
+ vitya:"Каждый ход лечит всех на 4 HP, а себя на 6. Верный ответ воскрешает павшего (30 HP).",
+ kostya:"Слабо бьёт от руки. Три навыка: огненный шар (16 урона и горение), огненный дух (+8 урона на 2 хода), ЭМИ (снимает половину барьера). Перезарядка 3 хода.",
+ sheva:"Отряд получает на 2 урона меньше. Дебаффы на отряде слабее и короче на 50%.",
+ rusik:"35% шанс уклониться. 3 верных ответа подряд: берсерк на 3 хода, урон ×2, без уклонения.",
+ tyomych:"Каждый ход снимает эффекты с выбранного союзника. Верный ответ ослабляет врага и снимает 8 барьера.",
+ lyoha:"Стойка меняется каждые 2 вопроса. Дальняя: +2 урона, 30% шанс, что враг промахнётся. Ближняя: +6 урона, 40% шанс кровотечения.",
+ andrey:"В половине атак врага отвлекает удар от одного союзника: враг промахивается."
+};
+function charInfo(ch){
+ return `<strong>${esc(ch.name)}, ${esc(ch.title)}</strong><div class="stats"><span>HP ${BASE_HP}</span><span>Базовый урон ${ch.baseDmg}</span><span>Золото за верный ответ ${ch.goldPerHit}</span></div><p><b>Врождённая способность:</b> ${ABILITIES[ch.id]}</p>`;
+}
 function renderReady(){
   $("readyCodeLabel").textContent=room;
   const me=players.find(p=>p.id===myId);
+  const myRole=me?(me.role||"vitya"):"vitya";
+  const myReady=me?!!me.ready:false;
   if(me){
-    $("roleSelect").value=me.role||"warrior";
-    $("roleSelect").disabled=!!me.ready;
-    $("readyBtn").textContent=me.ready?"Не готов":"Готов";
-    $("readyBtn").className=me.ready?"ok":"accent";
+    $("readyBtn").textContent=myReady?"Не готов":"Готов";
+    $("readyBtn").className=myReady?"ok":"accent";
+  }
+  $("charPicker").innerHTML=CHAR_KEYS.map(key=>{
+    const ch=CHARACTERS[key];
+    return `<button class="char-btn ${myRole===key?"selected":""}" ${myReady?"disabled":""} onclick="selectChar('${key}')">${renderPortrait(key,44)}<span>${esc(ch.name)}</span><span class="small">${esc(ch.title)}</span></button>`;
+  }).join("");
+  const curCh=CHARACTERS[myRole]||CHARACTERS.vitya;
+  $("roleDesc").innerHTML=charInfo(curCh);
+  const isLyoha=myRole==="lyoha";
+  $("lyohaStanceBox").classList.toggle("hidden",!isLyoha);
+  if(isLyoha&&me){
+    $("stanceSelect").value=me.stance||"ranged";
+    $("stanceSelect").disabled=myReady;
   }
   const readyCount=players.filter(p=>p.ready).length;
   $("readyPlayers").innerHTML=players.map(p=>{
-    const r=ROLES[p.role]||ROLES.warrior;
-    return `<div class="ready-card ${p.ready?"is-ready":""}"><strong>${esc(p.name)} ${p.id===myId?"(вы)":""}</strong><div class="small">${esc(r.name)} • ${esc(r.bonus)} • HP ${p.hp}/${p.maxHp}</div><div class="mono" style="margin-top:6px;font-weight:800">${p.ready?"ГОТОВ":"ЖДЁМ"}</div></div>`;
+    const ch=CHARACTERS[p.role]||CHARACTERS.vitya;
+    return `<div class="ready-card ${p.ready?"is-ready":""}">${renderPortrait(ch.id,50)}<strong>${esc(p.name)} ${p.id===myId?"(вы)":""}</strong><div class="small">${esc(ch.name)} • HP ${p.hp}/${p.maxHp}</div><div class="mono" style="margin-top:4px;font-weight:800">${p.ready?"ГОТОВ":"ЖДЁМ"}</div></div>`;
   }).join("");
   $("readyStatus").textContent=`Готовы: ${readyCount}/${players.length}. Старт автоматически.`;
 }
+window.setSkill=k=>{pickSkill=pickSkill===k?"":k;renderActions()};
+window.setTarget=v=>{pickTarget=v};
+function renderActions(){
+  const me=players.find(p=>p.id===myId),off=!me||me.hp<=0||answered||state.resolved||state.ended||state.answers[myId]!==undefined;
+  let h="";
+  if(me&&me.role==="kostya")h=Object.entries(SKILLS).map(([k,n])=>`<span data-tip="${TIPS[k]}"><button class="${pickSkill===k?"accent":""}" ${off||me.cd[k]?"disabled":""} onclick="setSkill('${k}')">${n}${me.cd[k]?` (${me.cd[k]})`:""}</button></span>`).join("");
+  if(me&&me.role==="tyomych")h=`Очистить: <select onchange="setTarget(this.value)" ${off?"disabled":""}>${players.map(p=>`<option value="${esc(p.id)}" ${p.id===(pickTarget||myId)?"selected":""}>${esc(p.name)}</option>`).join("")}</select>`;
+  $("actions").innerHTML=h;
+}
+const TIPS={
+ poison:"Яд: теряешь HP каждый ход, и свой, и врага.",
+ bleed:"Кровотечение: цель теряет HP каждый ход, и ваш, и врага.",
+ burn:"Горение: цель теряет HP каждый ход, и ваш, и врага.",
+ weak:"Слабость: урон ослабленного ниже. Игрок бьёт вдвое слабее (с Шевой на 25%), враг на 4.",
+ fire:"16 урона вместо обычной атаки и горение: по 4 урона 4 хода. Перезарядка 3 хода.",
+ spirit:"Дух бьёт на 8 вместе с тобой 2 хода. Перезарядка 3 хода.",
+ emp:"Снимает половину текущего барьера, потом обычная атака. Перезарядка 3 хода.",
+ barrier:"Барьер берёт на себя 40% урона и тратится, остальное идёт в HP.",
+ frenzy:"Берсерк: урон ×2, уклонения нет.",
+ attack:"Урон по каждому игроку. Чем меньше живых, тем он больше."
+};
+function chip(k,label,fx){const extra=fx?` Осталось ходов: ${fx.t}.${fx.d?" Урон за ход: "+fx.d+".":""}`:"";return `<span class="chip" data-tip="${TIPS[k]}${extra}">${label}</span>`}
+function fxChips(fx){return Object.entries(fx).map(([k,v])=>chip(k,`${FX[k]} ${v.t}`,v)).join("")}
+function showTip(e){const t=e.target.closest&&e.target.closest("[data-tip]"),box=$("tip");box.classList.toggle("hidden",!t);if(!t)return;box.textContent=t.dataset.tip;box.style.left=Math.max(8,Math.min(e.clientX+12,innerWidth-340))+"px";box.style.top=Math.max(8,e.clientY-box.offsetHeight-12)+"px"}
+document.addEventListener("mouseover",showTip);document.addEventListener("click",showTip);
 function renderGame(){
   if(!state)return;
   const e=ENEMIES[state.enemy]||ENEMIES[4];
@@ -427,20 +536,37 @@ function renderGame(){
   $("winsLabel").textContent=`ПОБЕД: ${state.wins}`;
   $("enemyName").textContent=e[0];
   $("monsterArt").innerHTML=renderSprite(e[1]);
-  $("enemyHp").textContent=Math.max(0,state.enemyHp)+" HP";
+  $("enemyHp").innerHTML=(state.enemyBarrier?chip("barrier","Барьер "+state.enemyBarrier):"")+chip("attack","Атака "+enemyHit())+fxChips(state.efx)+" "+Math.max(0,state.enemyHp)+" HP";
   $("enemyBar").style.width=Math.max(0,state.enemyHp/state.enemyMax*100)+"%";
-  $("gold").textContent=state.gold;
+  $("gold").textContent=(players.find(p=>p.id===myId)||{}).gold||0;
+  renderActions();
 
   const me=players.find(p=>p.id===myId);
   const myDown=!me||me.hp<=0;
 
-  $("players").innerHTML=players.map(p=>{
-    const r=ROLES[p.role]||ROLES.warrior;
+  const statuses=[];
+  const cards=players.map(p=>{
+    const ch=CHARACTERS[p.role]||CHARACTERS.vitya;
     const isDown=p.hp<=0;
     const done=isDown||state.answers[p.id]!==undefined;
-    const statusText=isDown?"пал":done?"ответил":"ждём";
-    return `<div class="p-card ${isDown?"down":""}"><div class="p-hp">HP ${Math.max(0,p.hp)}/${p.maxHp}</div><div class="p-name">${esc(p.name)}${p.id===myId?" *":""}</div><div class="p-role">${esc(r.name)}</div><div class="p-status ${done?"done":"wait"}">${statusText}</div></div>`;
-  }).join("");
+    let statusText=isDown?"пал":done?"ответил":"ждём";
+    let statusCls=done?"done":"wait";
+    if(!isDown&&state.resolved&&p.lastOutcome==="miss"){
+      statusText="Miss";
+      statusCls="miss";
+    }else if(!isDown&&state.resolved&&p.lastOutcome==="hit"){
+      statusText="попал";
+      statusCls="done";
+    }
+    if(!isDown&&state.resolved&&p.lastOutcome==="dodge"){statusText="уворот";statusCls="done"}
+    const stanceTag=p.role==="lyoha"?(p.stance==="melee"?" [БЛИЖ]":" [ДАЛЬН]"):"";
+    const frenzyTag=" · "+p.gold+" зол.";
+    statuses.push(`<div class="p-status ${statusCls}">${esc(p.name)}: ${statusText}</div>`);
+    return `<div class="p-card ${isDown?"down":""}"><div class="p-hp">HP ${Math.max(0,p.hp)}/${p.maxHp}</div><div class="portrait-sm">${renderPortrait(ch.id,p.id===myId?150:96)}</div><div class="p-char">${esc(ch.title)}${esc(stanceTag)}${esc(frenzyTag)}</div><div>${p.frenzy?chip("frenzy","берсерк "+p.frenzy):""}${p.spirit?chip("spirit","дух "+p.spirit):""}${fxChips(p.fx)}</div><div class="p-name">${esc(p.name)}${p.id===myId?" (ты)":""}</div><div class="p-status ${statusCls}">${statusText}</div></div>`;
+  });
+  $("myCard").innerHTML=cards.filter((_,i)=>players[i].id===myId).join("");
+  $("players").innerHTML=cards.filter((_,i)=>players[i].id!==myId).join("");
+  $("answerStatus").innerHTML=statuses.join("");
 
   if(state.ended){
     const anyAlive=activePlayers().length>0;
@@ -451,7 +577,7 @@ function renderGame(){
     return;
   }
   const q=BANK[state.q%BANK.length];
-  $("questionTitle").textContent="ВОПРОС "+(state.stage+1);
+  $("questionTitle").textContent="ВОПРОС "+(state.round+1);
   $("question").textContent=q.q;
   const locked=myDown||answered||state.resolved||state.answers[myId]!==undefined;
   $("answers").innerHTML=q.a.map((a,i)=>`<button class="ans-btn" ${locked?"disabled":""} onclick="answer(${i})"><span class="ans-key">${["A","B","C","D"][i]}</span><span class="ans-val">${esc(a)}</span></button>`).join("");
@@ -522,7 +648,7 @@ $("create").onclick=async()=>{
   $("create").disabled=true;setOnline("СОЗДАНИЕ","warn");
   try{
     await createPeer("bondadv-"+room.toLowerCase());
-    players=[makePlayer(myId,n,true,"warrior")];
+    players=[makePlayer(myId,n,true,"vitya")];
     state=makeState("ready");
     adventureEvents=[];gameNotices=[];
     notice("Комната "+room+" создана","good");
@@ -579,7 +705,8 @@ function handleHost(c,d){
   if(!d||typeof d!=="object")return;
   if(d.type==="join"){
     if(players.length>=4){c.send({type:"notice",text:"Комната полна."});c.close();return}
-    const p=makePlayer(c.peer,String(d.name||"Игрок").slice(0,16),false,"warrior");
+    const defaultChar=CHAR_KEYS[players.length%CHAR_KEYS.length];
+    const p=makePlayer(c.peer,String(d.name||"Игрок").slice(0,16),false,defaultChar);
     if(!players.some(x=>x.id===p.id))players.push(p);
     if(!conns.includes(c))conns.push(c);
     c.send({type:"welcome",data:snapshot()});
@@ -587,8 +714,11 @@ function handleHost(c,d){
     broadcast();return;
   }
   if(d.type==="leave"){conns=conns.filter(x=>x!==c);try{c.close()}catch(e){}removePlayer(c.peer,"вышел");return}
-  if(d.type==="role"&&state&&state.phase==="ready"&&ROLES[d.role]){
+  if(d.type==="role"&&state&&state.phase==="ready"&&CHARACTERS[d.role]){
     const p=players.find(x=>x.id===c.peer);if(p&&!p.ready){p.role=d.role;broadcast()}return;
+  }
+  if(d.type==="stance"&&state&&state.phase==="ready"&&(d.stance==="ranged"||d.stance==="melee")){
+    const p=players.find(x=>x.id===c.peer);if(p&&!p.ready){p.stance=d.stance;broadcast()}return;
   }
   if(d.type==="ready"&&state&&state.phase==="ready"){
     const p=players.find(x=>x.id===c.peer);if(p){p.ready=!!d.ready;checkAllReady();broadcast()}return;
@@ -596,16 +726,16 @@ function handleHost(c,d){
   if(d.type==="answer"&&state&&state.phase==="playing"&&!state.resolved&&Number.isInteger(d.choice)&&d.choice>=0&&d.choice<=3){
     const p=players.find(x=>x.id===c.peer);
     if(!p||p.hp<=0)return;
-    state.answers[c.peer]=d.choice;
+    state.answers[c.peer]=d.choice;p.skill=SKILLS[d.skill]?d.skill:"";p.target=String(d.target||"");
     const alive=activePlayers();
     if(alive.length&&alive.every(x=>state.answers[x.id]!==undefined))resolveRound(false);else broadcast();
   }
 }
 
-$("roleSelect").onchange=()=>{
-  const role=$("roleSelect").value;
-  if(host){const me=players.find(p=>p.id===myId);if(me&&!me.ready){me.role=role;broadcast()}}
-  else if(hostConn&&hostConn.open)hostConn.send({type:"role",role});
+$("stanceSelect").onchange=()=>{
+  const stance=$("stanceSelect").value;
+  if(host){const me=players.find(p=>p.id===myId);if(me&&!me.ready){me.stance=stance;broadcast()}}
+  else if(hostConn&&hostConn.open)hostConn.send({type:"stance",stance});
 };
 $("readyBtn").onclick=()=>{
   const me=players.find(p=>p.id===myId);if(!me)return;
@@ -621,72 +751,92 @@ window.answer=function(choice){
   if(!me||me.hp<=0||!state||state.phase!=="playing"||answered||state.resolved||state.answers[myId]!==undefined)return;
   answered=true;
   if(host){
-    state.answers[myId]=choice;
+    state.answers[myId]=choice;me.skill=pickSkill;me.target=pickTarget;
     const alive=activePlayers();
     if(alive.length&&alive.every(x=>state.answers[x.id]!==undefined))resolveRound(false);else broadcast();
-  }else if(hostConn&&hostConn.open){hostConn.send({type:"answer",choice});renderGame()}
+  }else if(hostConn&&hostConn.open){hostConn.send({type:"answer",choice,skill:pickSkill,target:pickTarget});renderGame()}
   else answered=false;
 };
 
+// Ход отряда
 function resolveRound(byTimeout){
   if(!host||!state||state.resolved||state.phase!=="playing")return;
-  const q=BANK[state.q%BANK.length],correct=q.c;
-  const alive=activePlayers();
-  const total=alive.length;
-  let good=0,bonusDmg=0,bonusHeal=0,bonusGold=0;
-
+  const barrierBefore=state.enemyBarrier;
+  tickFx(state.efx,null,false);tickDots();
+  const correct=BANK[state.q%BANK.length].c,alive=activePlayers();
+  let good=0,total=0;
   alive.forEach(p=>{
-    const role=ROLES[p.role]||ROLES.warrior;
-    const choice=state.answers[p.id];
-    if(choice===undefined){log(`Вопрос ${state.round+1} - ${p.name} не ответил`,"bad");return}
-    if(choice===correct){
-      good++;
-      bonusDmg+=role.dmgPerHit;
-      bonusHeal+=role.healPerHit;
-      bonusGold+=role.goldPerHit;
-    }else{
-      log(`Вопрос ${state.round+1} - ${p.name} ошибся`,"bad");
-    }
+    const ch=CHARACTERS[p.role],ok=state.answers[p.id]===correct;
+    const frenzy=p.frenzy>0,spiritBefore=p.spirit;
+    p.lastOutcome=ok?"hit":"miss";
+    if(ok){
+      good++;p.streak++;p.gold+=ch.goldPerHit;
+      let dmg=ch.baseDmg;
+      if(p.role==="lyoha"){
+        dmg+=p.stance==="melee"?6:2;
+        if(p.stance==="melee"&&Math.random()<0.4){addFx(state.efx,"bleed",4,4);log(`${p.name} вызвал кровотечение`,"good")}
+      }
+      if(p.role==="kostya"&&p.skill&&!p.cd[p.skill]){
+        p.cd[p.skill]=4;log(`${p.name}: ${SKILLS[p.skill]}`,"good");
+        if(p.skill==="fire"){dmg=16;addFx(state.efx,"burn",4,4)}
+        if(p.skill==="spirit")p.spirit=2;
+        if(p.skill==="emp")state.enemyBarrier=Math.floor(state.enemyBarrier/4)*2;
+      }
+      if(p.role==="tyomych"){state.enemyBarrier=Math.max(0,state.enemyBarrier-8);addFx(state.efx,"weak",2,0);log(`${p.name} ослабил врага и разрушает барьер`,"info")}
+      if(p.role==="vitya"){const f=players.find(x=>x.hp<=0);if(f){f.hp=30;f.fx={};log(`${p.name} воскресил ${f.name}`,"good")}}
+      if(frenzy)dmg*=2;
+      if(p.fx.weak)dmg=even(dmg*(has("sheva")?0.75:0.5));
+      total+=hitEnemy(dmg);
+    }else{p.streak=0;log(`${p.name}: Miss${state.answers[p.id]===undefined?" (тайм-аут)":""}`,"bad")}
+    if(p.spirit>0&&(spiritBefore>0||ok)){total+=hitEnemy(8);p.spirit--}
+    if(frenzy){if(--p.frenzy===0){p.streak=0;log(`${p.name} пришёл в себя`,"info")}}
+    else if(p.role==="rusik"&&p.streak>=3){p.frenzy=3;log(`${p.name} впал в берсерк на 3 хода!`,"bad")}
+    p.skill="";
   });
-
-  const baseDmg=good===0?0:good*4;
-  const synergyDmg=(total>0&&good===total)?Math.round(total*2):0;
-  const dmg=baseDmg+synergyDmg+bonusDmg;
-  const gainedGold=good*3+bonusGold;
-
-  state.enemyHp-=dmg;
-  state.gold+=gainedGold;
-  if(bonusHeal>0)healPlayers(bonusHeal);
-  if(good===0)damagePlayers(4);
-
+  alive.forEach(p=>{
+    if(p.role==="vitya")activePlayers().forEach(x=>x.hp=Math.min(x.maxHp,x.hp+(x===p?6:4)));
+    if(p.role==="tyomych"){const t=players.find(x=>x.id===p.target)||p;if(Object.keys(t.fx).length){t.fx={};log(`${p.name} снял эффекты: ${t.name}`,"good")}}
+  });
   state.resolved=true;
-  log(`Вопрос ${state.round+1} - ${good}/${total} = ${dmg} ур.${byTimeout?" (тайм-аут)":""}`,"info");
+  log(`Вопрос ${state.round+1}: ${good}/${alive.length} верно, урон ${total} (в барьер ${Math.max(0,barrierBefore-state.enemyBarrier)})${byTimeout?" (тайм-аут)":""}`,"info");
   broadcast();
   setTimeout(nextStage,2200);
 }
 
 function nextStage(){
   if(!host||!state||!state.resolved)return;
-  if(activePlayers().length===0){state.ended=true;broadcast();return}
+  players.forEach(p=>{p.lastOutcome="";for(const k in p.cd)if(p.cd[k]>0)p.cd[k]--});
+  const cur=ENEMIES[state.enemy];
+  activePlayers().forEach(p=>tickFx(p.fx,null,false));tickDots();
   if(state.enemyHp<=0){
     state.wins++;state.stage++;state.level=1+Math.floor(state.wins/2);
-    if(state.stage>=5){state.ended=true;broadcast();return}
-    state.enemy=state.stage;state.enemyMax=ENEMIES[state.enemy][2];state.enemyHp=state.enemyMax;
     log(`Этап ${state.stage} - победа`,"good");
+    if(state.stage>=ENEMIES.length){state.ended=true;broadcast();return}
+    state.enemy=state.stage;state.enemyMax=state.enemyHp=ENEMIES[state.enemy][2];
+    state.enemyBarrier=ENEMIES[state.enemy][4];state.efx={};
   }else{
-    damagePlayers(3);
-    log(`Этап ${state.stage+1} - удар врага (-3 HP отряду)`,"bad");
-    if(activePlayers().length===0){state.ended=true;broadcast();return}
+    const alive=activePlayers(),allies=alive.filter(p=>p.role!=="andrey");
+    const drawn=has("andrey")&&allies.length&&Math.random()<0.5?allies[Math.floor(Math.random()*allies.length)]:null;
+    const dmg=enemyHit();
+    log(`${cur[0]} атакует: ${dmg} урона`,"bad");
+    alive.forEach(p=>{
+      if(p===drawn){log(`Андрей отвлёк врага, мимо: ${p.name}`,"good");return}
+      if((p.role==="rusik"&&!p.frenzy&&Math.random()<0.35)||(p.role==="lyoha"&&p.stance==="ranged"&&Math.random()<0.3)){log(`${p.name} уклонился`,"good");return}
+      p.hp=Math.max(0,p.hp-dmg);
+      if(Math.random()<0.35)debuff(p,cur[5]);
+    });
   }
+  if(!activePlayers().length){state.ended=true;broadcast();return}
   state.q=(state.q+1)%BANK.length;
-  state.answers={};state.round++;state.resolved=false;answered=false;
+  state.answers={};state.round++;state.resolved=false;answered=false;pickSkill="";
+  if(state.round%2===0)players.forEach(p=>{if(p.role==="lyoha")p.stance=p.stance==="melee"?"ranged":"melee"});
   state.deadline=Date.now()+ROUND_TIME*1000;
   broadcast();
 }
 
 window.restart=function(){
   if(!host)return;
-  players.forEach(p=>{p.ready=false;p.hp=BASE_HP;p.maxHp=BASE_HP});
+  players.forEach(resetHero);pickSkill="";
   state=makeState("ready");answered=false;
   notice("Новый сбор отряда","info");
   broadcast();
