@@ -39,8 +39,12 @@ button.danger{background:#fca5a5}
 .small{font-size:13px;color:var(--muted)}
 .mono{font-family:monospace}
 
-/* Lobby & Ready */
-.lobby-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;max-width:860px;margin:24px auto}
+/* Lobby tabs & Ready */
+.lobby-box{max-width:860px;margin:20px auto}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab-btn{box-shadow:none;background:var(--paper)}
+.tab-btn.active{background:#fde047;box-shadow:3px 3px 0 var(--ink)}
+.lobby-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
 .players-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:12px}
 .ready-card{border:2px solid var(--ink);border-radius:12px;padding:12px;background:var(--paper)}
 .ready-card.is-ready{background:#dcfce7}
@@ -78,6 +82,7 @@ button.danger{background:#fca5a5}
 .party-strip{grid-column:2/4;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
 .party-cards{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:12px}
 .p-card{border:3px solid var(--ink);background:var(--card);padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;min-height:122px}
+.p-card.down{background:#fee2e2;opacity:.8}
 .p-hp{font-weight:900;font-size:14px;font-family:monospace;text-align:center}
 .p-name{font-weight:900;font-size:14px;text-align:center;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .p-role{font-size:11px;color:var(--muted);text-align:center}
@@ -123,23 +128,39 @@ button.danger{background:#fca5a5}
 </header>
 
 <main class="wrap">
-  <section id="lobby" class="lobby-grid">
-    <div class="panel">
-      <h2 style="margin:0 0 8px">Создать комнату</h2>
-      <p class="small" style="margin:0 0 12px">Ведущий создаёт комнату и передаёт код друзьям.</p>
-      <div class="row">
-        <input id="name" maxlength="16" placeholder="Имя" value="Игрок">
-        <button id="create" class="accent">Создать</button>
-      </div>
-      <div id="lobbyMsg" class="small" style="margin-top:12px">Нужен интернет для подключения.</div>
+  <section id="lobby" class="lobby-box">
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" id="tabRooms" data-tab="rooms" role="tab">Комнаты</button>
+      <button class="tab-btn" id="tabName" data-tab="name" role="tab">Выбор имени</button>
     </div>
-    <div class="panel">
-      <h2 style="margin:0 0 8px">Войти в комнату</h2>
-      <p class="small" style="margin:0 0 12px">Введите код комнаты от ведущего.</p>
-      <div class="row">
-        <input id="roomCode" maxlength="6" placeholder="КОД" class="mono" style="width:120px;text-transform:uppercase">
-        <button id="join">Войти</button>
+
+    <div id="paneRooms" class="lobby-grid">
+      <div class="panel">
+        <h2 style="margin:0 0 8px">Создать комнату</h2>
+        <p class="small" style="margin:0 0 12px">Имя: <strong id="currentNameLabel">Игрок</strong></p>
+        <div class="row">
+          <button id="create" class="accent">Создать</button>
+        </div>
+        <div id="lobbyMsg" class="small" style="margin-top:12px">Нужен интернет для подключения.</div>
       </div>
+      <div class="panel">
+        <h2 style="margin:0 0 8px">Войти в комнату</h2>
+        <p class="small" style="margin:0 0 12px">Введите код комнаты от ведущего.</p>
+        <div class="row">
+          <input id="roomCode" maxlength="6" placeholder="КОД" class="mono" style="width:120px;text-transform:uppercase">
+          <button id="join">Войти</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="paneName" class="hidden panel" style="max-width:460px">
+      <h2 style="margin:0 0 8px">Имя игрока</h2>
+      <p class="small" style="margin:0 0 12px">Отображается в комнате готовности и на карточке отряда.</p>
+      <div class="row">
+        <input id="name" maxlength="16" placeholder="Имя" value="Игрок" style="flex:1">
+        <button id="saveName" class="accent">Сохранить</button>
+      </div>
+      <div id="nameMsg" class="small" style="margin-top:10px"></div>
     </div>
   </section>
 
@@ -205,10 +226,11 @@ button.danger{background:#fca5a5}
 <script>
 const $=id=>document.getElementById(id);
 const ROUND_TIME=25;
+const BASE_HP=15;
 const ROLES={
-  warrior:{name:"Воин",bonus:"+2 урона"},
-  healer:{name:"Лекарь",bonus:"+1 HP"},
-  alchemist:{name:"Алхимик",bonus:"+2 золота"}
+  warrior:{name:"Воин",bonus:"+2 урона",dmgPerHit:2,healPerHit:0,goldPerHit:0},
+  healer:{name:"Лекарь",bonus:"+1 HP",dmgPerHit:0,healPerHit:1,goldPerHit:0},
+  alchemist:{name:"Алхимик",bonus:"+2 золота",dmgPerHit:0,healPerHit:0,goldPerHit:2}
 };
 const BANK=[
   {q:"Какой инструмент измеряет температуру?",a:["Термометр","Компас","Барометр","Секундомер"],c:0},
@@ -244,6 +266,27 @@ let peer=null,host=false,hostConn=null,conns=[],players=[],state=null,myId=null,
 let joiningTimer=null,roundInterval=null,runId=0;
 let adventureEvents=[],gameNotices=[];
 
+const savedName=(localStorage.getItem("bond_name")||"Игрок").slice(0,16);
+$("name").value=savedName;
+$("currentNameLabel").textContent=savedName;
+
+function setLobbyTab(tab){
+  const isRooms=tab==="rooms";
+  $("tabRooms").classList.toggle("active",isRooms);
+  $("tabName").classList.toggle("active",!isRooms);
+  $("paneRooms").classList.toggle("hidden",!isRooms);
+  $("paneName").classList.toggle("hidden",isRooms);
+}
+$("tabRooms").onclick=()=>setLobbyTab("rooms");
+$("tabName").onclick=()=>setLobbyTab("name");
+$("saveName").onclick=()=>{
+  const n=($("name").value.trim()||"Игрок").slice(0,16);
+  $("name").value=n;
+  localStorage.setItem("bond_name",n);
+  $("currentNameLabel").textContent=n;
+  $("nameMsg").textContent="Имя сохранено.";
+};
+
 const [KEY,MODE]=location.hash.startsWith("#key=")?location.hash.slice(5).split("&"):[""];
 const [TURN_USER,TURN_PASS]=decodeURIComponent(KEY||"").split(":");
 const TURN_URLS=["turn:global.relay.metered.ca:80","turn:global.relay.metered.ca:80?transport=tcp","turn:global.relay.metered.ca:443","turns:global.relay.metered.ca:443?transport=tcp"];
@@ -274,15 +317,47 @@ function renderFeeds(){
 }
 if(!(TURN_USER&&TURN_PASS))msg("Нет TURN-ключа в ссылке: из разных сетей связь может не пройти.");
 
+function makePlayer(id,name,isHost,role="warrior"){
+  return {id,name,host:isHost,role,ready:false,hp:BASE_HP,maxHp:BASE_HP};
+}
 function makeState(phase="ready"){
   runId++;
   return {
-    phase,runId,stage:0,hp:15,maxHp:15,gold:0,level:1,wins:0,
+    phase,runId,stage:0,gold:0,level:1,wins:0,
     enemyHp:ENEMIES[0][2],enemyMax:ENEMIES[0][2],enemy:0,
     q:Math.floor(Math.random()*BANK.length),
     answers:{},round:0,resolved:false,ended:false,
     deadline:Date.now()+ROUND_TIME*1000
   };
+}
+function activePlayers(){return players.filter(p=>p.hp>0)}
+function healPlayers(amount){
+  if(amount<=0)return;
+  let left=amount;
+  const sorted=[...players].filter(p=>p.hp>0).sort((a,b)=>a.hp-b.hp);
+  while(left>0&&sorted.length){
+    let healed=false;
+    for(const p of sorted){
+      if(left<=0)break;
+      if(p.hp<p.maxHp){p.hp++;left--;healed=true}
+    }
+    if(!healed)break;
+  }
+}
+function damagePlayers(amount){
+  if(amount<=0)return;
+  let left=amount;
+  const alive=activePlayers();
+  if(!alive.length)return;
+  while(left>0){
+    const pool=activePlayers();
+    if(!pool.length)break;
+    for(const p of pool){
+      if(left<=0)break;
+      p.hp=Math.max(0,p.hp-1);
+      left--;
+    }
+  }
 }
 function snapshot(){return {players,state,room,adventureEvents,gameNotices}}
 function broadcast(){
@@ -340,7 +415,7 @@ function renderReady(){
   const readyCount=players.filter(p=>p.ready).length;
   $("readyPlayers").innerHTML=players.map(p=>{
     const r=ROLES[p.role]||ROLES.warrior;
-    return `<div class="ready-card ${p.ready?"is-ready":""}"><strong>${esc(p.name)} ${p.id===myId?"(вы)":""}</strong><div class="small">${esc(r.name)} • ${esc(r.bonus)}</div><div class="mono" style="margin-top:6px;font-weight:800">${p.ready?"ГОТОВ":"ЖДЁМ"}</div></div>`;
+    return `<div class="ready-card ${p.ready?"is-ready":""}"><strong>${esc(p.name)} ${p.id===myId?"(вы)":""}</strong><div class="small">${esc(r.name)} • ${esc(r.bonus)} • HP ${p.hp}/${p.maxHp}</div><div class="mono" style="margin-top:6px;font-weight:800">${p.ready?"ГОТОВ":"ЖДЁМ"}</div></div>`;
   }).join("");
   $("readyStatus").textContent=`Готовы: ${readyCount}/${players.length}. Старт автоматически.`;
 }
@@ -356,15 +431,21 @@ function renderGame(){
   $("enemyBar").style.width=Math.max(0,state.enemyHp/state.enemyMax*100)+"%";
   $("gold").textContent=state.gold;
 
+  const me=players.find(p=>p.id===myId);
+  const myDown=!me||me.hp<=0;
+
   $("players").innerHTML=players.map(p=>{
     const r=ROLES[p.role]||ROLES.warrior;
-    const done=state.answers[p.id]!==undefined;
-    return `<div class="p-card"><div class="p-hp">HP ${Math.max(0,state.hp)}/${state.maxHp}</div><div class="p-name">${esc(p.name)}${p.id===myId?" *":""}</div><div class="p-role">${esc(r.name)}</div><div class="p-status ${done?"done":"wait"}">${done?"ответил":"ждём"}</div></div>`;
+    const isDown=p.hp<=0;
+    const done=isDown||state.answers[p.id]!==undefined;
+    const statusText=isDown?"пал":done?"ответил":"ждём";
+    return `<div class="p-card ${isDown?"down":""}"><div class="p-hp">HP ${Math.max(0,p.hp)}/${p.maxHp}</div><div class="p-name">${esc(p.name)}${p.id===myId?" *":""}</div><div class="p-role">${esc(r.name)}</div><div class="p-status ${done?"done":"wait"}">${statusText}</div></div>`;
   }).join("");
 
   if(state.ended){
-    $("questionTitle").textContent=state.hp>0?"ПОБЕДА":"ПОРАЖЕНИЕ";
-    $("question").textContent=state.hp>0?"Кампания пройдена.":"Отряд пал.";
+    const anyAlive=activePlayers().length>0;
+    $("questionTitle").textContent=anyAlive?"ПОБЕДА":"ПОРАЖЕНИЕ";
+    $("question").textContent=anyAlive?"Кампания пройдена.":"Отряд пал.";
     $("answers").innerHTML=host?'<button class="ans-btn" style="grid-column:1/-1;justify-content:center;align-items:center" onclick="restart()"><span class="ans-key">В ЛОББИ</span></button>':'';
     $("roundTimer").textContent=host?"нажмите для рестарта":"ожидание ведущего";
     return;
@@ -372,7 +453,7 @@ function renderGame(){
   const q=BANK[state.q%BANK.length];
   $("questionTitle").textContent="ВОПРОС "+(state.stage+1);
   $("question").textContent=q.q;
-  const locked=answered||state.resolved||state.answers[myId]!==undefined;
+  const locked=myDown||answered||state.resolved||state.answers[myId]!==undefined;
   $("answers").innerHTML=q.a.map((a,i)=>`<button class="ans-btn" ${locked?"disabled":""} onclick="answer(${i})"><span class="ans-key">${["A","B","C","D"][i]}</span><span class="ans-val">${esc(a)}</span></button>`).join("");
 }
 function errorText(e){
@@ -407,7 +488,8 @@ function removePlayer(peerId,reason){
   if(state.phase==="ready"){checkAllReady()}
   else if(state.phase==="playing"&&!state.resolved&&!state.ended){
     delete state.answers[peerId];
-    if(players.length&&Object.keys(state.answers).length>=players.length){resolveRound(false);return}
+    const alive=activePlayers();
+    if(alive.length&&alive.every(p=>state.answers[p.id]!==undefined)){resolveRound(false);return}
   }
   broadcast();
 }
@@ -433,13 +515,14 @@ function leaveCurrentRoom(){
 $("create").onclick=async()=>{
   if(!window.Peer){msg("PeerJS не загружен.");return}
   resetPeer();
-  const n=$("name").value.trim()||"Игрок";
+  const n=($("name").value.trim()||"Игрок").slice(0,16);
+  localStorage.setItem("bond_name",n);
   room=Math.random().toString(36).slice(2,8).toUpperCase();
   host=true;myId="p-"+Math.random().toString(36).slice(2,10);
   $("create").disabled=true;setOnline("СОЗДАНИЕ","warn");
   try{
     await createPeer("bondadv-"+room.toLowerCase());
-    players=[{id:myId,name:n,host:true,role:"warrior",ready:false}];
+    players=[makePlayer(myId,n,true,"warrior")];
     state=makeState("ready");
     adventureEvents=[];gameNotices=[];
     notice("Комната "+room+" создана","good");
@@ -456,7 +539,8 @@ $("create").onclick=async()=>{
 
 $("join").onclick=async()=>{
   const code=$("roomCode").value.trim().toUpperCase();
-  const n=$("name").value.trim()||"Игрок";
+  const n=($("name").value.trim()||"Игрок").slice(0,16);
+  localStorage.setItem("bond_name",n);
   if(code.length<4){msg("Введите код.");return}
   resetPeer();host=false;$("join").disabled=true;setOnline("ПОДКЛЮЧЕНИЕ","warn");
   try{
@@ -495,7 +579,7 @@ function handleHost(c,d){
   if(!d||typeof d!=="object")return;
   if(d.type==="join"){
     if(players.length>=4){c.send({type:"notice",text:"Комната полна."});c.close();return}
-    const p={id:c.peer,name:String(d.name||"Игрок").slice(0,16),host:false,role:"warrior",ready:false};
+    const p=makePlayer(c.peer,String(d.name||"Игрок").slice(0,16),false,"warrior");
     if(!players.some(x=>x.id===p.id))players.push(p);
     if(!conns.includes(c))conns.push(c);
     c.send({type:"welcome",data:snapshot()});
@@ -510,8 +594,11 @@ function handleHost(c,d){
     const p=players.find(x=>x.id===c.peer);if(p){p.ready=!!d.ready;checkAllReady();broadcast()}return;
   }
   if(d.type==="answer"&&state&&state.phase==="playing"&&!state.resolved&&Number.isInteger(d.choice)&&d.choice>=0&&d.choice<=3){
+    const p=players.find(x=>x.id===c.peer);
+    if(!p||p.hp<=0)return;
     state.answers[c.peer]=d.choice;
-    if(Object.keys(state.answers).length>=players.length)resolveRound(false);else broadcast();
+    const alive=activePlayers();
+    if(alive.length&&alive.every(x=>state.answers[x.id]!==undefined))resolveRound(false);else broadcast();
   }
 }
 
@@ -530,36 +617,48 @@ $("topLeave").onclick=leaveCurrentRoom;
 $("topCopy").onclick=()=>navigator.clipboard?.writeText(room).then(()=>notice("Код скопирован: "+room));
 
 window.answer=function(choice){
-  if(!state||state.phase!=="playing"||answered||state.resolved||state.answers[myId]!==undefined)return;
+  const me=players.find(p=>p.id===myId);
+  if(!me||me.hp<=0||!state||state.phase!=="playing"||answered||state.resolved||state.answers[myId]!==undefined)return;
   answered=true;
   if(host){
     state.answers[myId]=choice;
-    if(Object.keys(state.answers).length>=players.length)resolveRound(false);else broadcast();
+    const alive=activePlayers();
+    if(alive.length&&alive.every(x=>state.answers[x.id]!==undefined))resolveRound(false);else broadcast();
   }else if(hostConn&&hostConn.open){hostConn.send({type:"answer",choice});renderGame()}
   else answered=false;
 };
 
 function resolveRound(byTimeout){
   if(!host||!state||state.resolved||state.phase!=="playing")return;
-  const q=BANK[state.q%BANK.length],correct=q.c,total=players.length;
+  const q=BANK[state.q%BANK.length],correct=q.c;
+  const alive=activePlayers();
+  const total=alive.length;
   let good=0,bonusDmg=0,bonusHeal=0,bonusGold=0;
-  players.forEach(p=>{
+
+  alive.forEach(p=>{
+    const role=ROLES[p.role]||ROLES.warrior;
     const choice=state.answers[p.id];
     if(choice===undefined){log(`Вопрос ${state.round+1} - ${p.name} не ответил`,"bad");return}
     if(choice===correct){
       good++;
-      if(p.role==="warrior")bonusDmg+=2;
-      if(p.role==="healer")bonusHeal+=1;
-      if(p.role==="alchemist")bonusGold+=2;
+      bonusDmg+=role.dmgPerHit;
+      bonusHeal+=role.healPerHit;
+      bonusGold+=role.goldPerHit;
     }else{
       log(`Вопрос ${state.round+1} - ${p.name} ошибся`,"bad");
     }
   });
-  const dmg=(good===total?12:good>0?good*5:0)+bonusDmg;
+
+  const baseDmg=good===0?0:good*4;
+  const synergyDmg=(total>0&&good===total)?Math.round(total*2):0;
+  const dmg=baseDmg+synergyDmg+bonusDmg;
   const gainedGold=good*3+bonusGold;
-  state.enemyHp-=dmg;state.gold+=gainedGold;
-  state.hp=Math.min(state.maxHp,state.hp+bonusHeal+(good===total?2:0));
-  if(good===0)state.hp-=5;
+
+  state.enemyHp-=dmg;
+  state.gold+=gainedGold;
+  if(bonusHeal>0)healPlayers(bonusHeal);
+  if(good===0)damagePlayers(4);
+
   state.resolved=true;
   log(`Вопрос ${state.round+1} - ${good}/${total} = ${dmg} ур.${byTimeout?" (тайм-аут)":""}`,"info");
   broadcast();
@@ -568,15 +667,16 @@ function resolveRound(byTimeout){
 
 function nextStage(){
   if(!host||!state||!state.resolved)return;
-  if(state.hp<=0){state.ended=true;broadcast();return}
+  if(activePlayers().length===0){state.ended=true;broadcast();return}
   if(state.enemyHp<=0){
     state.wins++;state.stage++;state.level=1+Math.floor(state.wins/2);
     if(state.stage>=5){state.ended=true;broadcast();return}
     state.enemy=state.stage;state.enemyMax=ENEMIES[state.enemy][2];state.enemyHp=state.enemyMax;
     log(`Этап ${state.stage} - победа`,"good");
   }else{
-    state.hp-=3;
-    log(`Этап ${state.stage+1} - удар врага (-3 HP)`,"bad");
+    damagePlayers(3);
+    log(`Этап ${state.stage+1} - удар врага (-3 HP отряду)`,"bad");
+    if(activePlayers().length===0){state.ended=true;broadcast();return}
   }
   state.q=(state.q+1)%BANK.length;
   state.answers={};state.round++;state.resolved=false;answered=false;
@@ -586,7 +686,7 @@ function nextStage(){
 
 window.restart=function(){
   if(!host)return;
-  players.forEach(p=>p.ready=false);
+  players.forEach(p=>{p.ready=false;p.hp=BASE_HP;p.maxHp=BASE_HP});
   state=makeState("ready");answered=false;
   notice("Новый сбор отряда","info");
   broadcast();
